@@ -1,0 +1,25 @@
+{
+  "name": "Parth Chavda",
+  "role": "Game Developer",
+  "bio": "Do I have to?",
+  "info": {
+    "humanType": "Still figuring out. I love tinkering.",
+    "interests": [
+      "Video Games",
+      "Emulation",
+      "Books",
+      "Football"
+    ],
+    "skills": [
+      "C#", 
+      "Java", 
+      "Game Development", 
+      "AI-Driven/Assisted Development"
+    ],
+    "socials": [
+      "https://github.com/chavda-parth",
+      "https://linkedin.com/in/chavda-parth"
+    ]
+  },
+  "resumeUrl": ""
+}
