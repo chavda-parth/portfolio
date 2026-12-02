@@ -1,0 +1,37 @@
+[
+  {
+    "id": "first-boot",
+    "title": "Console Booted",
+    "description": "Visit the portfolio and stay for a bit.",
+    "conditionKey": "initial_boot",
+    "icon": "placeholder"
+  },
+  {
+    "id": "inspect-projects",
+    "title": "Thoughtful Visitor",
+    "description": "Visit projects page and actually dig in.",
+    "conditionKey": "projects_inspected",
+    "icon": ""
+  },
+  {
+    "id": "enable-audio",
+    "title": "In Silence No One Answers",
+    "description": "Janet Suhh is that you?.",
+    "conditionKey": "audio_enabled",
+    "icon": ""
+  },
+  {
+    "id": "connect-gamepad",
+    "title": "I Choose You",
+    "description": "Connect a gamepad/controller to your device. That's it. Hey, yk you can fake one right? If your realllyyyy need this badge.",
+    "conditionKey": "gamepad_detected",
+    "icon": ""
+  },
+  {
+    "id": "everything-covered",
+    "title": "Hey? Are you a Recruiter?",
+    "description": "You've basically seen all there is here. Are you sure you're not a Recruiter?",
+    "conditionKey": "full_site_discovered",
+    "icon": ""
+  }
+]
