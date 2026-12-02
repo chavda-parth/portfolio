@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "my-project-01",
+    "title": "My Project 01",
+    "tagline": "Placeholder Project 01",
+    "description": "This project does not exist.",
+    "stack": [
+      "Java",
+      "HTML"
+    ],
+    "repoUrl": "https://github.com/chavda-parth",
+    "liveUrl": ""
+  },
+  {
+    "slug": "my-project-02",
+    "title": "My Project 02",
+    "tagline": "Placeholder Project 02",
+    "description": "This project does not exist.",
+    "stack": [
+      "C#",
+      "GDScript"
+    ],
+    "repoUrl": "https://github.com/chavda-parth",
+    "liveUrl": ""
+  }
+]
