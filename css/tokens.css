@@ -1,0 +1,14 @@
+:root {
+  --bg-primary: #eeeeff;
+  --bg-surface: #e3d888;
+  --accent: #41bbd9;
+  --focus-ring: #ffffff;
+  --text-primary: #0e0f19;
+  --text-muted: #576490;
+}
+
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  accent-color: var(--accent);
+}
