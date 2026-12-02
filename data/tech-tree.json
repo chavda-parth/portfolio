@@ -1,0 +1,35 @@
+{
+  "nodes": [
+    {
+      "id": "csharp",
+      "label": "C#",
+      "category": "Programming Language",
+      "notes": "Used as a daily driver coupled with Unity and AI tools such as Codex and Antigravity."
+    },
+    {
+      "id": "unity",
+      "label": "Unity Engine",
+      "category": "Game Engine",
+      "notes": "Primary game engine that I use as a Game Developer for developing mobile games using Unity."
+    },
+    {
+      "id": "godot",
+      "label": "Godot",
+      "category": "Game Engine",
+      "notes": "Open Source game engine that I use for personal projects. Fun Fact: It rivals Unity and Unreal and has seen significant improvements. Supports GDScript, C#, C++ and possibly more."
+    },
+    {
+      "id": "gdscript",
+      "label": "GDScript",
+      "category": "Programming Language",
+      "notes": "Godot's official programming language for the game engine. It is a dynamically typed interpreted language."
+    }
+  ],
+  "connections": [
+    ["csharp", "unity"], 
+    ["gdscript", "godot"], 
+    ["unity", "godot"], 
+    ["csharp","godot"], 
+    ["csharp", "gdscript"]
+  ]   
+}
