@@ -112,3 +112,34 @@ body {
   gap: 0.5rem;
   pointer-events: none;
 }
+
+/* --- Screen View Transitions --- */
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.screen-animate {
+  animation: screen-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Accessibility: Honor OS "Reduce Motion" preference */
+@media (prefers-reduced-motion: reduce) {
+  .screen-animate {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

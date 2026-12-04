@@ -5,6 +5,15 @@ const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
 const legendEl = document.getElementById("legend");
 
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/**
+ * Returns true when the visitor has enabled "Reduce Motion" in their OS settings.
+ */
+export function prefersReducedMotion() {
+  return reducedMotionQuery.matches;
+}
+
 /**
  * Formats the current local time like a console status bar (e.g., "07:31 AM").
  */
@@ -50,7 +59,6 @@ function renderHud() {
     audioBtn.textContent = nextState ? "🔊 SFX: ON" : "🔇 SFX: OFF";
   });
 
-  // Update the HUD clock every 15 seconds so minute rollovers stay crisp
   const clockEl = document.getElementById("hud-clock");
   setInterval(() => {
     clockEl.textContent = getFormattedTime();
@@ -68,10 +76,16 @@ function renderLegend() {
 }
 
 /**
- * Helper to swap screen content inside <main id="app-view">.
+ * Swaps screen content inside <main id="app-view"> and restarts the entrance animation.
  */
 function renderScreen(html) {
+  appViewEl.classList.remove("screen-animate");
   appViewEl.innerHTML = html;
+
+  if (!prefersReducedMotion()) {
+    void appViewEl.offsetWidth; // Force reflow so CSS keyframe animation replays
+    appViewEl.classList.add("screen-animate");
+  }
 }
 
 /**
