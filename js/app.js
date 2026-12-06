@@ -1,5 +1,6 @@
 import { initRouter, navigate } from "./router.js";
 import { getState, setAudioEnabled } from "./state.js";
+import { unlockAudio, playSelect, playBack, playError } from "./audio.js";
 
 const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
@@ -7,16 +8,10 @@ const legendEl = document.getElementById("legend");
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-/**
- * Returns true when the visitor has enabled "Reduce Motion" in their OS settings.
- */
 export function prefersReducedMotion() {
   return reducedMotionQuery.matches;
 }
 
-/**
- * Formats the current local time like a console status bar (e.g., "07:31 AM").
- */
 function getFormattedTime() {
   return new Date().toLocaleTimeString([], {
     hour: "2-digit",
@@ -24,9 +19,6 @@ function getFormattedTime() {
   });
 }
 
-/**
- * Renders the persistent top HUD and binds its interactive controls.
- */
 function renderHud() {
   const { audioEnabled } = getState();
 
@@ -48,15 +40,23 @@ function renderHud() {
   `;
 
   document.getElementById("hud-home-btn").addEventListener("click", () => {
-    navigate("/");
+    if (window.location.hash && window.location.hash !== "#/") {
+      playBack();
+      navigate("/");
+    }
   });
 
   const audioBtn = document.getElementById("hud-audio-btn");
   audioBtn.addEventListener("click", () => {
-    const nextState = !getState().audioEnabled;
-    setAudioEnabled(nextState);
-    audioBtn.setAttribute("aria-pressed", String(nextState));
-    audioBtn.textContent = nextState ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    const enableAudio = !getState().audioEnabled;
+    setAudioEnabled(enableAudio);
+    audioBtn.setAttribute("aria-pressed", String(enableAudio));
+    audioBtn.textContent = enableAudio ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+
+    if (enableAudio) {
+      unlockAudio();
+      playSelect();
+    }
   });
 
   const clockEl = document.getElementById("hud-clock");
@@ -65,9 +65,6 @@ function renderHud() {
   }, 15000);
 }
 
-/**
- * Renders the persistent bottom controller/keyboard prompt bar.
- */
 function renderLegend() {
   legendEl.innerHTML = `
     <span class="legend-item"><kbd class="key-badge">Enter / A</kbd> Select</span>
@@ -75,9 +72,6 @@ function renderLegend() {
   `;
 }
 
-/**
- * Swaps screen content inside <main id="app-view"> and restarts the entrance animation.
- */
 function renderScreen(html) {
   appViewEl.classList.remove("screen-animate");
   appViewEl.innerHTML = html;
@@ -88,16 +82,27 @@ function renderScreen(html) {
   }
 }
 
-/**
- * Bootstraps the Console OS shell and client-side hash router.
- */
 function boot() {
   renderHud();
   renderLegend();
 
+  let isInitialLoad = true;
+
+  function onRouteRender(html, sound = "select") {
+    if (!isInitialLoad) {
+      if (sound === "error") playError();
+      else if (sound === "back") playBack();
+      else playSelect();
+    }
+
+    isInitialLoad = false;
+    renderScreen(html);
+  }
+
   initRouter({
     "/": () =>
-      renderScreen(`
+      onRouteRender(
+        `
         <section>
           <h1>Home Launcher</h1>
           <p>Shell and hash router active. Test routes below:</p>
@@ -112,10 +117,12 @@ function boot() {
             <a href="#/contact">Contact</a>
           </nav>
         </section>
-      `),
+      `,
+      "back"
+    ),
 
-    projectDetail: (slug) =>
-      renderScreen(`
+    projectDetail: (slug) => renderScreen(
+      `
         <section>
           <h1>Cartridge: ${slug}</h1>
           <p><a href="#/">← Back to Launcher</a></p>
