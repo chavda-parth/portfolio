@@ -67,6 +67,21 @@ body {
   margin-top: 1rem;
 }
 
+/* --- Unified Keyboard & Gamepad Focus Target --- */
+[data-focusable] {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 140ms ease,
+              border-color 140ms ease;
+}
+
+[data-focusable].is-focused,
+[data-focusable]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
 /* --- Dynamic Route Outlet --- */
 #app-view {
   width: 100%;
