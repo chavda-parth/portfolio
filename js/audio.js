@@ -1,92 +1,83 @@
 import { getState } from "./state.js";
 
-let audioCtx = null;
+// Map each UI action to its future audio clip path inside ./assets/audio/
+const SOUND_MANIFEST = {
+  cursor: "./assets/audio/cursor.mp3",
+  select: "./assets/audio/select.mp3",
+  back: "./assets/audio/back.mp3",
+  error: "./assets/audio/error.mp3",
+  badge: "./assets/audio/badge.mp3",
+};
+
+const clipCache = new Map();
 
 /**
- * Lazily creates and resumes the browser AudioContext after a user gesture.
+ * Preloads clip metadata once the visitor explicitly enables audio.
  */
 export function unlockAudio() {
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
-    audioCtx = new AudioContextClass();
+  for (const [key, src] of Object.entries(SOUND_MANIFEST)) {
+    if (!clipCache.has(key)) {
+      const audio = new Audio(src);
+      audio.preload = "auto";
+      clipCache.set(key, audio);
+    }
   }
-
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {
-      // Ignore autoplay block if triggered outside a direct user gesture
-    });
-  }
-
-  return audioCtx;
 }
 
 /**
- * Plays a single synthesized tone with a fast exponential decay to avoid audio clicks.
+ * Plays a cached audio clip if SFX is enabled and the file is available.
  */
-function playTone({ freq, endFreq = null, duration = 0.08, type = "sine", volume = 0.12, delay = 0 }) {
+function playClip(key) {
   if (!getState().audioEnabled) return;
 
-  const ctx = unlockAudio();
-  if (!ctx || ctx.state !== "running") return;
-
-  const startTime = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, startTime);
-  if (endFreq !== null) {
-    osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+  if (!clipCache.has(key)) {
+    unlockAudio();
   }
 
-  // Smooth ramp up and exponential fade out prevents speaker pops
-  gain.gain.setValueAtTime(0.001, startTime);
-  gain.gain.linearRampToValueAtTime(volume, startTime + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  const baseAudio = clipCache.get(key);
+  if (!baseAudio) return;
 
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-
-  osc.start(startTime);
-  osc.stop(startTime + duration + 0.01);
+  // Clone node so rapid cursor ticks overlap cleanly instead of cutting off
+  const instance = baseAudio.cloneNode();
+  instance.volume = 0.5;
+  instance.play().catch(() => {
+    // Silently ignore missing clip files (before Phase 5 assets are added)
+    // or browser autoplay blocks
+  });
 }
+
 
 /**
  * Subtle high tick when moving focus between tiles or buttons.
  */
 export function playCursor() {
-  playTone({ freq: 520, endFreq: 620, duration: 0.045, type: "triangle", volume: 0.08 });
+  playClip("cursor");
 }
 
 /**
  * Crisp two-note confirmation chirp when launching a cartridge or applet.
  */
 export function playSelect() {
-  playTone({ freq: 587.33, duration: 0.06, type: "sine", volume: 0.11, delay: 0 });
-  playTone({ freq: 880, duration: 0.09, type: "sine", volume: 0.11, delay: 0.055 });
+  playClip("select");
 }
 
 /**
  * Soft downward step when navigating back or closing a screen.
  */
 export function playBack() {
-  playTone({ freq: 440, endFreq: 293.66, duration: 0.08, type: "triangle", volume: 0.1 });
+  playClip("back");
 }
 
 /**
  * Low double-buzz for invalid actions or 404 routes.
  */
 export function playError() {
-  playTone({ freq: 180, duration: 0.07, type: "sawtooth", volume: 0.07, delay: 0 });
-  playTone({ freq: 145, duration: 0.1, type: "sawtooth", volume: 0.07, delay: 0.08 });
+  playClip("error");
 }
 
 /**
  * Bright three-note arpeggio chime when a visitor badge unlocks.
  */
 export function playBadge() {
-  playTone({ freq: 523.25, duration: 0.08, type: "triangle", volume: 0.12, delay: 0 });
-  playTone({ freq: 659.25, duration: 0.08, type: "triangle", volume: 0.12, delay: 0.07 });
-  playTone({ freq: 1046.5, duration: 0.18, type: "triangle", volume: 0.13, delay: 0.14 });
+  playClip("badge");
 }
