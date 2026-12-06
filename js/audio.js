@@ -1,11 +1,11 @@
 import { getState } from "./state.js";
 
 const SOUND_MANIFEST = {
-  cursor: "./assets/audio/cursor.mp3",
-  select: "./assets/audio/select.mp3",
-  back: "./assets/audio/back.mp3",
-  error: "./assets/audio/error.mp3",
-  badge: "./assets/audio/badge.mp3",
+  // cursor: "./assets/audio/cursor.mp3",
+  // select: "./assets/audio/select.mp3",
+  // back: "./assets/audio/back.mp3",
+  // error: "./assets/audio/error.mp3",
+  // badge: "./assets/audio/badge.mp3",
 };
 
 const clipCache = new Map();

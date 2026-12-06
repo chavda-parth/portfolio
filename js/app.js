@@ -106,7 +106,7 @@ function boot() {
         <section>
           <h1>Home Launcher</h1>
           <p>Shell and hash router active. Test routes below:</p>
-          <nav style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+          <nav class="launcher-nav">
             <a href="#/projects/my-project-01">Project 01</a>
             <a href="#/projects/my-project-02">Project 02</a>
             <a href="#/projects/unknown-slug">Test 404</a>
@@ -121,7 +121,7 @@ function boot() {
       "back"
     ),
 
-    projectDetail: (slug) => renderScreen(
+    projectDetail: (slug) => onRouteRender(
       `
         <section>
           <h1>Cartridge: ${slug}</h1>
@@ -130,7 +130,7 @@ function boot() {
       `),
 
     "/profile": () =>
-      renderScreen(`
+      onRouteRender(`
         <section>
           <h1>Player Profile</h1>
           <p><a href="#/">← Back to Launcher</a></p>
@@ -138,7 +138,7 @@ function boot() {
       `),
 
     "/tech-tree": () =>
-      renderScreen(`
+      onRouteRender(`
         <section>
           <h1>Tech Tree</h1>
           <p><a href="#/">← Back to Launcher</a></p>
@@ -146,7 +146,7 @@ function boot() {
       `),
 
     "/visitor-badges": () =>
-      renderScreen(`
+      onRouteRender(`
         <section>
           <h1>Visitor Badges</h1>
           <p><a href="#/">← Back to Launcher</a></p>
@@ -154,7 +154,7 @@ function boot() {
       `),
 
     "/settings": () =>
-      renderScreen(`
+      onRouteRender(`
         <section>
           <h1>System Settings</h1>
           <p><a href="#/">← Back to Launcher</a></p>
@@ -162,7 +162,7 @@ function boot() {
       `),
 
     "/contact": () =>
-      renderScreen(`
+      onRouteRender(`
         <section>
           <h1>Contact / Quest Hub</h1>
           <p><a href="#/">← Back to Launcher</a></p>
@@ -170,7 +170,7 @@ function boot() {
       `),
 
     notFound: (badPath) =>
-      renderScreen(`
+      onRouteRender(`
         <section>
           <h1>Cartridge Not Found (404)</h1>
           <p>No system applet or cartridge exists at <code>${badPath}</code>.</p>
