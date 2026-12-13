@@ -88,12 +88,12 @@ export async function renderHomeScreen() {
     <section class="home-launcher" aria-label="Home Launcher">
       <div>
         <h1 class="launcher-section-label">Inserted Cartridges</h1>
-        <div class="cartridge-shelf" role="list">
+        <div class="cartridge-shelf" role="list" data-focus-group="horizontal">
           ${shelfContent}
         </div>
       </div>
 
-      <nav class="applet-dock" aria-label="System Applets">
+      <nav class="applet-dock" aria-label="System Applets" data-focus-group="horizontal">
         ${appletsMarkup}
       </nav>
     </section>
