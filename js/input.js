@@ -1,11 +1,15 @@
+// js/input.js
 import { playCursor, playSelect, playBack } from "./audio.js";
 import { navigate } from "./router.js";
 
-let focusableElements = [];
-let focusedIndex = -1;
+// Each group: { orientation: "horizontal" | "vertical" | "flat", elements: HTMLElement[], lastIndex: number }
+let focusGroups = [];
+let activeGroupIndex = -1;
+let activeItemIndex = -1;
 let onBackHandler = null;
 let onGamepadChangeCallback = null;
 
+// Gamepad polling state
 let rafId = null;
 let isGamepadConnected = false;
 let lastRepeatTime = 0;
@@ -14,58 +18,88 @@ const REPEAT_DELAY_MS = 180;
 const STICK_DEADZONE = 0.5;
 
 /**
- * Queries all [data-focusable] targets 
- * inside the given container (default: #app-view)
- * and syncs hover/focus listeners 
- * so mouse, keyboard, and gamepad share one cursor.
+ * Returns the currently focused DOM element, or null if none is active.
  */
-export function refreshFocusables(
-  container = document.getElementById("app-view"), options = {}) {
-  focusableElements.forEach((el) => el.classList.remove("is-focused"));
+function getCurrentElement() {
+  return focusGroups[activeGroupIndex]?.elements[activeItemIndex] ?? null;
+}
 
-  focusableElements = container
-    ? Array.from(container.querySelectorAll("[data-focusable]"))
-    : [];
+/**
+ * Queries [data-focus-group] sections (or falls back to a single flat group)
+ * inside the given container so mouse, keyboard, and gamepad share one cursor.
+ */
+export function refreshFocusables(container = document.getElementById("app-view"), options = {}) {
+  getCurrentElement()?.classList.remove("is-focused");
 
-  focusedIndex = -1;
+  focusGroups = [];
+  activeGroupIndex = -1;
+  activeItemIndex = -1;
   onBackHandler = typeof options.onBack === "function" ? options.onBack : null;
 
-  focusableElements.forEach((el, idx) => {
-    el.addEventListener("pointerenter", () => {
-      if (focusedIndex !== idx) {
-        setFocusedIndex(idx, { playSound: false, scrollIntoView: false });
-      }
+  if (!container) return;
+
+  const groupContainers = Array.from(container.querySelectorAll("[data-focus-group]"));
+
+  if (groupContainers.length > 0) {
+    for (const groupEl of groupContainers) {
+      const elements = Array.from(groupEl.querySelectorAll("[data-focusable]"));
+      if (elements.length === 0) continue;
+
+      const orientation =
+        groupEl.dataset.focusGroup === "vertical" ? "vertical" : "horizontal";
+
+      focusGroups.push({ orientation, elements, lastIndex: -1 });
+    }
+  } else {
+    // Fallback for simple screens without explicit section wrappers
+    const elements = Array.from(container.querySelectorAll("[data-focusable]"));
+    if (elements.length > 0) {
+      focusGroups.push({ orientation: "flat", elements, lastIndex: -1 });
+    }
+  }
+
+  // Sync mouse hover with the active console cursor
+  focusGroups.forEach((group, gIdx) => {
+    group.elements.forEach((el, iIdx) => {
+      el.addEventListener("pointerenter", () => {
+        if (activeGroupIndex !== gIdx || activeItemIndex !== iIdx) {
+          setFocus(gIdx, iIdx, { playSound: false, scrollIntoView: false });
+        }
+      });
     });
   });
 
-  if (options.autoFocusFirst && focusableElements.length > 0) {
-    setFocusedIndex(0, { playSound: false, scrollIntoView: false });
+  if (options.autoFocusFirst && focusGroups.length > 0) {
+    setFocus(0, 0, { playSound: false, scrollIntoView: false });
   }
 }
 
-export function setFocusedIndex(
-  nextIndex, { playSound = true, scrollIntoView = true } = {}) {
-  if (focusableElements.length === 0) return;
+/**
+ * Moves the active console cursor to a specific (groupIndex, itemIndex).
+ */
+export function setFocus(
+  groupIndex,
+  itemIndex,
+  { playSound = true, scrollIntoView = true } = {}
+) {
+  const targetGroup = focusGroups[groupIndex];
+  if (!targetGroup || targetGroup.elements.length === 0) return;
 
-  const clamped = 
-    (nextIndex + focusableElements.length) % focusableElements.length;
-  if (clamped === focusedIndex) return;
+  const clampedItem = Math.max(0, Math.min(itemIndex, targetGroup.elements.length - 1));
+  if (groupIndex === activeGroupIndex && clampedItem === activeItemIndex) return;
 
-  if (focusedIndex >= 0 && focusableElements[focusedIndex]) {
-    focusableElements[focusedIndex].classList.remove("is-focused");
-  }
+  getCurrentElement()?.classList.remove("is-focused");
 
-  focusedIndex = clamped;
-  const target = focusableElements[focusedIndex];
-  target.classList.add("is-focused");
-  target.focus({ preventScroll: true });
+  activeGroupIndex = groupIndex;
+  activeItemIndex = clampedItem;
+  targetGroup.lastIndex = clampedItem;
+
+  const targetEl = targetGroup.elements[clampedItem];
+  targetEl.classList.add("is-focused");
+  targetEl.focus({ preventScroll: true });
 
   if (scrollIntoView) {
-    target.scrollIntoView({ 
-      block: "nearest", 
-      inline: "nearest", 
-      behavior: "smooth" 
-    });
+    targetEl.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }
 
   if (playSound) {
@@ -73,22 +107,90 @@ export function setFocusedIndex(
   }
 }
 
-function moveFocus(delta) {
-  if (focusableElements.length === 0) return;
-  if (focusedIndex === -1) {
-    setFocusedIndex(0);
+/**
+ * Picks which item to land on when hopping between sections:
+ * restores the section's last visited item, or aligns with the current column.
+ */
+function resolveTargetItemIndex(targetGroup, fallbackIndex) {
+  if (targetGroup.lastIndex >= 0 && targetGroup.lastIndex < targetGroup.elements.length) {
+    return targetGroup.lastIndex;
+  }
+  return Math.min(fallbackIndex, targetGroup.elements.length - 1);
+}
+
+/**
+ * Moves focus based on true 2D direction ("up" | "down" | "left" | "right").
+ */
+function moveDirection(direction) {
+  if (focusGroups.length === 0) return;
+
+  if (activeGroupIndex === -1) {
+    setFocus(0, 0);
     return;
   }
-  setFocusedIndex(focusedIndex + delta);
-}
 
-function activateFocused() {
-  if (focusedIndex >= 0 && focusableElements[focusedIndex]) {
-    playSelect();
-    focusableElements[focusedIndex].click();
+  const group = focusGroups[activeGroupIndex];
+
+  // Fallback for screens without explicit data-focus-group sections
+  if (group.orientation === "flat") {
+    const delta = direction === "right" || direction === "down" ? 1 : -1;
+    const next = (activeItemIndex + delta + group.elements.length) % group.elements.length;
+    setFocus(activeGroupIndex, next);
+    return;
+  }
+
+  // Horizontal row (e.g., Cartridge Shelf, Applet Dock):
+  // Left/Right moves within row; Up/Down switches sections.
+  if (group.orientation === "horizontal") {
+    if (direction === "left" && activeItemIndex > 0) {
+      setFocus(activeGroupIndex, activeItemIndex - 1);
+    } else if (direction === "right" && activeItemIndex < group.elements.length - 1) {
+      setFocus(activeGroupIndex, activeItemIndex + 1);
+    } else if (direction === "up" && activeGroupIndex > 0) {
+      const target = focusGroups[activeGroupIndex - 1];
+      setFocus(activeGroupIndex - 1, resolveTargetItemIndex(target, activeItemIndex));
+    } else if (direction === "down" && activeGroupIndex < focusGroups.length - 1) {
+      const target = focusGroups[activeGroupIndex + 1];
+      setFocus(activeGroupIndex + 1, resolveTargetItemIndex(target, activeItemIndex));
+    }
+    return;
+  }
+
+  // Vertical list (e.g., Settings, Contact cards):
+  // Up/Down steps through items and spills into adjacent sections at edges.
+  if (group.orientation === "vertical") {
+    if (direction === "up") {
+      if (activeItemIndex > 0) {
+        setFocus(activeGroupIndex, activeItemIndex - 1);
+      } else if (activeGroupIndex > 0) {
+        const target = focusGroups[activeGroupIndex - 1];
+        setFocus(activeGroupIndex - 1, resolveTargetItemIndex(target, 0));
+      }
+    } else if (direction === "down") {
+      if (activeItemIndex < group.elements.length - 1) {
+        setFocus(activeGroupIndex, activeItemIndex + 1);
+      } else if (activeGroupIndex < focusGroups.length - 1) {
+        const target = focusGroups[activeGroupIndex + 1];
+        setFocus(activeGroupIndex + 1, resolveTargetItemIndex(target, 0));
+      }
+    }
   }
 }
 
+/**
+ * Activates the currently focused element (equivalent to clicking or pressing A).
+ */
+function activateFocused() {
+  const el = getCurrentElement();
+  if (el) {
+    playSelect();
+    el.click();
+  }
+}
+
+/**
+ * Navigates back to the Home Launcher (or runs a screen-specific back handler).
+ */
 function triggerBack() {
   if (onBackHandler) {
     playBack();
@@ -102,45 +204,45 @@ function triggerBack() {
   }
 }
 
+/**
+ * Handles Arrow keys, Enter, and Escape globally.
+ */
 function handleKeyDown(event) {
   const tag = document.activeElement?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
 
-  switch (event.key) {
-    case "ArrowRight":
-    case "ArrowDown":
-      if (focusableElements.length > 0) {
-        event.preventDefault();
-        moveFocus(1);
-      }
-      break;
+  const keyToDirection = {
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    ArrowUp: "up",
+    ArrowDown: "down",
+  };
 
-    case "ArrowLeft":
-    case "ArrowUp":
-      if (focusableElements.length > 0) {
-        event.preventDefault();
-        moveFocus(-1);
-      }
-      break;
-
-    case "Enter":
-      if (focusedIndex >= 0 && 
-          document.activeElement !== focusableElements[focusedIndex]) {
-        event.preventDefault();
-        activateFocused();
-      }
-      break;
-
-    case "Escape":
+  if (keyToDirection[event.key]) {
+    if (focusGroups.length > 0) {
       event.preventDefault();
-      triggerBack();
-      break;
+      moveDirection(keyToDirection[event.key]);
+    }
+    return;
+  }
+
+  if (event.key === "Enter") {
+    const current = getCurrentElement();
+    if (current && document.activeElement !== current) {
+      event.preventDefault();
+      activateFocused();
+    }
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    triggerBack();
   }
 }
 
+/**
+ * Safely reads the first connected standard gamepad, returning null if unsupported or unplugged.
+ */
 function getActiveGamepad() {
-  if (typeof navigator === "undefined" || 
-      typeof navigator.getGamepads !== "function") {
+  if (typeof navigator === "undefined" || typeof navigator.getGamepads !== "function") {
     return null;
   }
   const pads = navigator.getGamepads();
@@ -152,6 +254,31 @@ function getActiveGamepad() {
   return null;
 }
 
+/**
+ * Extracts a single dominant direction from D-pad or Left Analog Stick.
+ */
+function readGamepadDirection(pad) {
+  if (pad.buttons[12]?.pressed) return "up";
+  if (pad.buttons[13]?.pressed) return "down";
+  if (pad.buttons[14]?.pressed) return "left";
+  if (pad.buttons[15]?.pressed) return "right";
+
+  const stickX = pad.axes[0] ?? 0;
+  const stickY = pad.axes[1] ?? 0;
+
+  if (Math.abs(stickX) > STICK_DEADZONE || Math.abs(stickY) > STICK_DEADZONE) {
+    if (Math.abs(stickX) >= Math.abs(stickY)) {
+      return stickX > 0 ? "right" : "left";
+    }
+    return stickY > 0 ? "down" : "up";
+  }
+
+  return null;
+}
+
+/**
+ * Polls connected gamepads at 60fps via requestAnimationFrame.
+ */
 function pollGamepad(timestamp) {
   const pad = getActiveGamepad();
   const nowConnected = Boolean(pad);
@@ -164,33 +291,15 @@ function pollGamepad(timestamp) {
   }
 
   if (pad) {
-    // Standard Gamepad mapping:
-    // Buttons: 0 = A (Bottom), 1 = B (Right), 
-    // 12 = Up, 13 = Down, 14 = Left, 15 = Right
-    // Axes: 0 = Left Stick X, 1 = Left Stick Y
     const btnA = Boolean(pad.buttons[0]?.pressed);
     const btnB = Boolean(pad.buttons[1]?.pressed);
+    const direction = readGamepadDirection(pad);
 
-    const dpadUp = Boolean(pad.buttons[12]?.pressed);
-    const dpadDown = Boolean(pad.buttons[13]?.pressed);
-    const dpadLeft = Boolean(pad.buttons[14]?.pressed);
-    const dpadRight = Boolean(pad.buttons[15]?.pressed);
-
-    const stickX = pad.axes[0] ?? 0;
-    const stickY = pad.axes[1] ?? 0;
-
-    const moveNext = dpadRight || dpadDown || 
-      stickX > STICK_DEADZONE || stickY > STICK_DEADZONE;
-    const movePrev = dpadLeft || dpadUp || 
-      stickX < -STICK_DEADZONE || stickY < -STICK_DEADZONE;
-
-    if ((moveNext || movePrev) && 
-        timestamp - lastRepeatTime > REPEAT_DELAY_MS) {
-      moveFocus(moveNext ? 1 : -1);
+    if (direction && timestamp - lastRepeatTime > REPEAT_DELAY_MS) {
+      moveDirection(direction);
       lastRepeatTime = timestamp;
     }
 
-    // Edge-trigger A and B so holding a button doesn't fire 60 times a second
     if (btnA && !prevButtons.a) {
       activateFocused();
     }
@@ -206,12 +315,14 @@ function pollGamepad(timestamp) {
   rafId = window.requestAnimationFrame(pollGamepad);
 }
 
+/**
+ * Initializes global keyboard and Gamepad API listeners once at app boot.
+ */
 export function initInput({ onGamepadChange } = {}) {
   onGamepadChangeCallback = onGamepadChange || null;
   window.addEventListener("keydown", handleKeyDown);
 
-  if (typeof navigator !== "undefined" && 
-      typeof navigator.getGamepads === "function") {
+  if (typeof navigator !== "undefined" && typeof navigator.getGamepads === "function") {
     window.addEventListener("gamepadconnected", (e) => {
       if (!isGamepadConnected) {
         isGamepadConnected = true;
