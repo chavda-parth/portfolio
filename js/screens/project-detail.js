@@ -126,7 +126,7 @@ export async function renderProjectDetailScreen(rawSlug) {
           class="detail-demo-frame"
           src="${escapeHtml(demoUrl)}"
           title="${escapeHtml(project.title)} interactive demo"
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts"
           referrerpolicy="no-referrer"
           loading="lazy"
         ></iframe>
