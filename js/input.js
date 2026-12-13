@@ -119,7 +119,8 @@ function resolveTargetItemIndex(targetGroup, fallbackIndex) {
 }
 
 /**
- * Moves focus based on true 2D direction ("up" | "down" | "left" | "right").
+ * Moves focus based on true 2D direction ("up" | "down" | "left" | "right"),
+ * wrapping end-to-end both within a section and across sections.
  */
 function moveDirection(direction) {
   if (focusGroups.length === 0) return;
@@ -130,48 +131,65 @@ function moveDirection(direction) {
   }
 
   const group = focusGroups[activeGroupIndex];
+  const groupCount = focusGroups.length;
+  const itemCount = group.elements.length;
 
   // Fallback for screens without explicit data-focus-group sections
   if (group.orientation === "flat") {
     const delta = direction === "right" || direction === "down" ? 1 : -1;
-    const next = (activeItemIndex + delta + group.elements.length) % group.elements.length;
+    const next = (activeItemIndex + delta + itemCount) % itemCount;
     setFocus(activeGroupIndex, next);
     return;
   }
 
   // Horizontal row (e.g., Cartridge Shelf, Applet Dock):
-  // Left/Right moves within row; Up/Down switches sections.
+  // Left/Right wraps within the row; Up/Down wraps across sections.
   if (group.orientation === "horizontal") {
-    if (direction === "left" && activeItemIndex > 0) {
-      setFocus(activeGroupIndex, activeItemIndex - 1);
-    } else if (direction === "right" && activeItemIndex < group.elements.length - 1) {
-      setFocus(activeGroupIndex, activeItemIndex + 1);
-    } else if (direction === "up" && activeGroupIndex > 0) {
-      const target = focusGroups[activeGroupIndex - 1];
-      setFocus(activeGroupIndex - 1, resolveTargetItemIndex(target, activeItemIndex));
-    } else if (direction === "down" && activeGroupIndex < focusGroups.length - 1) {
-      const target = focusGroups[activeGroupIndex + 1];
-      setFocus(activeGroupIndex + 1, resolveTargetItemIndex(target, activeItemIndex));
+    if (direction === "left") {
+      const next = (activeItemIndex - 1 + itemCount) % itemCount;
+      setFocus(activeGroupIndex, next);
+    } else if (direction === "right") {
+      const next = (activeItemIndex + 1) % itemCount;
+      setFocus(activeGroupIndex, next);
+    } else if ((direction === "up" || direction === "down") && groupCount > 1) {
+      const delta = direction === "down" ? 1 : -1;
+      const nextGroupIdx = (activeGroupIndex + delta + groupCount) % groupCount;
+      const target = focusGroups[nextGroupIdx];
+      setFocus(nextGroupIdx, resolveTargetItemIndex(target, activeItemIndex));
     }
     return;
   }
 
   // Vertical list (e.g., Settings, Contact cards):
-  // Up/Down steps through items and spills into adjacent sections at edges.
+  // Up/Down steps through items and wraps across sections (or back to start/end if single section).
   if (group.orientation === "vertical") {
     if (direction === "up") {
       if (activeItemIndex > 0) {
         setFocus(activeGroupIndex, activeItemIndex - 1);
-      } else if (activeGroupIndex > 0) {
-        const target = focusGroups[activeGroupIndex - 1];
-        setFocus(activeGroupIndex - 1, resolveTargetItemIndex(target, 0));
+      } else if (groupCount > 1) {
+        const prevGroupIdx = (activeGroupIndex - 1 + groupCount) % groupCount;
+        const target = focusGroups[prevGroupIdx];
+        const targetItem =
+          target.orientation === "vertical"
+            ? target.elements.length - 1
+            : resolveTargetItemIndex(target, 0);
+        setFocus(prevGroupIdx, targetItem);
+      } else {
+        setFocus(activeGroupIndex, itemCount - 1);
       }
     } else if (direction === "down") {
-      if (activeItemIndex < group.elements.length - 1) {
+      if (activeItemIndex < itemCount - 1) {
         setFocus(activeGroupIndex, activeItemIndex + 1);
-      } else if (activeGroupIndex < focusGroups.length - 1) {
-        const target = focusGroups[activeGroupIndex + 1];
-        setFocus(activeGroupIndex + 1, resolveTargetItemIndex(target, 0));
+      } else if (groupCount > 1) {
+        const nextGroupIdx = (activeGroupIndex + 1) % groupCount;
+        const target = focusGroups[nextGroupIdx];
+        const targetItem =
+          target.orientation === "vertical"
+            ? 0
+            : resolveTargetItemIndex(target, 0);
+        setFocus(nextGroupIdx, targetItem);
+      } else {
+        setFocus(activeGroupIndex, 0);
       }
     }
   }
