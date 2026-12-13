@@ -33,7 +33,7 @@ export function initRouter(routes) {
       return;
     }
 
-    if (typeof routes.notFount === "function") {
+    if (typeof routes.notFound === "function") {
       routes.notFound(path);
     }
   }
