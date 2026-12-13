@@ -165,3 +165,184 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+.home-launcher {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+.launcher-section-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+/* Horizontal Cartridge Shelf */
+.cartridge-shelf {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding: 0.75rem 0.5rem 1rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+
+.cartridge-card {
+  position: relative;
+  flex: 0 0 clamp(220px, 28vw, 275px);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 2px solid color-mix(in srgb, var(--text-muted) 25%, transparent);
+  border-radius: 1rem;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.cartridge-art {
+  height: 110px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 28%, var(--bg-surface)),
+    color-mix(in srgb, var(--accent) 8%, var(--bg-primary))
+  );
+  border-bottom: 2px solid color-mix(in srgb, var(--text-muted) 20%, transparent);
+}
+
+.cartridge-index {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.cartridge-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+}
+
+.cartridge-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.cartridge-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cartridge-tagline {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.stack-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--bg-primary);
+  color: var(--text-muted);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+}
+
+/* Signature Switch-style Focus Pulse */
+@keyframes focus-pulse {
+  0%,
+  100% {
+    outline-color: var(--focus-ring);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  50% {
+    outline-color: var(--accent);
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+.cartridge-card.is-focused,
+.cartridge-card:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-4px) scale(1.03);
+  animation: focus-pulse 1.4s ease-in-out infinite;
+}
+
+/* Bottom System Applet Dock */
+.applet-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.5rem;
+}
+
+.applet-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  border-radius: 1rem;
+  padding: 0.4rem 0.55rem;
+}
+
+.applet-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  background-color: var(--bg-surface);
+  border: 2px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+}
+
+.applet-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.applet-btn.is-focused .applet-icon,
+.applet-btn:focus-visible .applet-icon {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-surface));
+}
+
+.applet-btn.is-focused .applet-label,
+.applet-btn:focus-visible .applet-label {
+  color: var(--text-primary);
+}
