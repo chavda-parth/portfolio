@@ -46,6 +46,29 @@ function normalizeExternalUrl(rawUrl = "", { httpsOnly = false } = {}) {
 }
 
 /**
+ * Validates screenshot paths: allows local relative paths ("./..." or "/...",
+ * excluding protocol-relative "//") or explicit https: URLs.
+ */
+function normalizeImageSrc(rawSrc) {
+  if (typeof rawSrc !== "string") return null;
+
+  const trimmed = rawSrc.trim();
+
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith("./") || (trimmed.startsWith("/") && !trimmed.startsWith("//"))) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Renders the styled "Cartridge Not Found" 404 view for invalid slugs or unknown routes.
  */
 export function renderNotFoundScreen(badPath = "") {
@@ -91,7 +114,7 @@ export async function renderProjectDetailScreen(rawSlug) {
     : "";
 
   const screenshots = Array.isArray(project.screenshots)
-    ? project.screenshots.filter((src) => typeof src === "string" && src.trim())
+    ? project.screenshots.map(normalizeImageSrc).filter(Boolean)
     : [];
 
   const gallerySection =
