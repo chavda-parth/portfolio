@@ -3,6 +3,7 @@ import { getState, setAudioEnabled } from "./state.js";
 import { unlockAudio, playSelect, playBack, playError } from "./audio.js";
 import { initInput, refreshFocusables } from "./input.js";
 import { renderHomeScreen } from "./screens/home.js";
+import { renderProjectDetailScreen, renderNotFoundScreen } from "./screens/project-detail.js";
 
 const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
@@ -142,7 +143,13 @@ function boot() {
 
     let html;
     try {
-      html = await contentOrPromise;
+      const result = await contentOrPromise;
+      if (result && typeof result === "object" && "html" in result) {
+        html = result.html;
+        if (result.isNotFound) sound = "error";
+      } else {
+        html = result;
+      }
     } catch (error) {
       console.error("Failed to render route:", error);
       html = `
@@ -170,13 +177,7 @@ function boot() {
   initRouter({
     "/": () => onRouteRender(renderHomeScreen(), "back"),
 
-    projectDetail: (slug) =>
-      onRouteRender(`
-        <section>
-          <h1>Cartridge: ${slug}</h1>
-          <p><a href="#/" data-focusable>← Back to Launcher</a></p>
-        </section>
-      `),
+    projectDetail: (slug) => onRouteRender(renderProjectDetailScreen(slug)),
 
     "/profile": () =>
       onRouteRender(`
@@ -219,16 +220,7 @@ function boot() {
       `),
 
     notFound: (badPath) =>
-      onRouteRender(
-        `
-        <section>
-          <h1>Cartridge Not Found (404)</h1>
-          <p>No system applet or cartridge exists at <code>${badPath}</code>.</p>
-          <p><a href="#/" data-focusable>← Return to Launcher</a></p>
-        </section>
-      `,
-        "error"
-      ),
+      onRouteRender(renderNotFoundScreen(badPath), "error")
   });
 }
 
