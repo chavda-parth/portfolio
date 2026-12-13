@@ -1,8 +1,8 @@
-// js/app.js
 import { initRouter, navigate } from "./router.js";
 import { getState, setAudioEnabled } from "./state.js";
 import { unlockAudio, playSelect, playBack, playError } from "./audio.js";
 import { initInput, refreshFocusables } from "./input.js";
+import { renderHomeScreen } from "./screens/home.js";
 
 const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
@@ -135,8 +135,29 @@ function boot() {
   });
 
   let isInitialLoad = true;
+  let activeRenderId = 0;
 
-  function onRouteRender(html, sound = "select") {
+  async function onRouteRender(contentOrPromise, sound = "select") {
+    const renderId = ++activeRenderId;
+
+    let html;
+    try {
+      html = await contentOrPromise;
+    } catch (error) {
+      console.error("Failed to render route:", error);
+      html = `
+        <section>
+          <h1>System Error</h1>
+          <p>Could not load this screen.</p>
+          <p><a href="#/" data-focusable>← Return to Launcher</a></p>
+        </section>
+      `;
+      sound = "error";
+    }
+
+    // Discard stale async renders if the user navigated again mid-fetch
+    if (renderId !== activeRenderId) return;
+
     if (!isInitialLoad) {
       if (sound === "error") playError();
       else if (sound === "back") playBack();
@@ -147,26 +168,7 @@ function boot() {
   }
 
   initRouter({
-    "/": () =>
-      onRouteRender(
-        `
-        <section>
-          <h1>Home Launcher</h1>
-          <p>Shell, audio hooks, and unified input active. Test routes below:</p>
-          <nav class="launcher-nav">
-            <a href="#/projects/my-project-01" data-focusable>Project 01</a>
-            <a href="#/projects/my-project-02" data-focusable>Project 02</a>
-            <a href="#/projects/unknown-slug" data-focusable>Test 404</a>
-            <a href="#/profile" data-focusable>Profile</a>
-            <a href="#/tech-tree" data-focusable>Tech Tree</a>
-            <a href="#/visitor-badges" data-focusable>Visitor Badges</a>
-            <a href="#/settings" data-focusable>Settings</a>
-            <a href="#/contact" data-focusable>Contact</a>
-          </nav>
-        </section>
-      `,
-        "back"
-      ),
+    "/": () => onRouteRender(renderHomeScreen(), "back"),
 
     projectDetail: (slug) =>
       onRouteRender(`

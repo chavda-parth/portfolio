@@ -1,4 +1,3 @@
-// js/screens/home.js
 import { getProjects } from "../data.js";
 import { getState } from "../state.js";
 
