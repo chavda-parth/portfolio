@@ -6,6 +6,25 @@ const DEFAULT_STATE = {
   finalBadgeConditionsMet: []
 };
 
+function sanitizeState(raw) {
+  const base = structuredClone(DEFAULT_STATE);
+
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+
+  const stringArray = (value, fallback) => 
+    Array.isArray(value) 
+      ? value.filter((item) => typeof item === "string") 
+      : fallback;
+
+  return {
+    firstBoot: typeof raw.firstBoot === "boolean" ? raw.firstBoot : base.firstBoot,
+    inspectedProjects: stringArray(raw.inspectedProjects, base.inspectedProjects),
+    audioEnabled: typeof raw.audioEnabled === "boolean" ? raw.audioEnabled : base.audioEnabled,
+    badgesUnlocked: stringArray(raw.badgesUnlocked, base.badgesUnlocked),
+    finalBadgeConditionsMet: stringArray(raw.finalBadgeConditionsMet, base.finalBadgeConditionsMet)
+  }
+}
+
 const VISITOR_KEY = "portfolio_visitor_state";
 
 const storage = {
@@ -42,12 +61,12 @@ const storage = {
   }
 }
 
-var currentState = storage.get(VISITOR_KEY, structuredClone(DEFAULT_STATE));
-
 function loadState() {
-  const visitorState = storage.get(VISITOR_KEY, structuredClone(DEFAULT_STATE));  
-  return visitorState;
+  const raw = storage.get(VISITOR_KEY, null);
+  return sanitizeState(raw);
 }
+
+let currentState = loadState();
 
 function saveState(value) {
   try {
