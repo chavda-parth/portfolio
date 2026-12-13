@@ -346,3 +346,151 @@ body {
 .applet-btn:focus-visible .applet-label {
   color: var(--text-primary);
 }
+
+.detail-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.console-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 0.7rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+  cursor: pointer;
+}
+
+.console-btn--primary {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  border-color: var(--accent);
+}
+
+.detail-hero {
+  padding: 1.5rem 1.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 22%, var(--bg-surface)),
+    var(--bg-surface)
+  );
+  border: 2px solid color-mix(in srgb, var(--text-muted) 25%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.detail-title {
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  line-height: 1.2;
+}
+
+.detail-tagline {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.detail-panel {
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background-color: var(--bg-surface);
+  border: 2px solid color-mix(in srgb, var(--text-muted) 20%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.detail-description {
+  color: var(--text-primary);
+  line-height: 1.65;
+}
+
+.detail-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.detail-screenshot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.65rem;
+  border: 2px solid color-mix(in srgb, var(--text-muted) 25%, transparent);
+  background-color: var(--bg-primary);
+}
+
+.detail-demo-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
+  border-radius: 0.75rem;
+  background-color: var(--bg-primary);
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* Styled "Cartridge Not Found" 404 Card */
+.error-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2rem;
+  border-radius: 1.15rem;
+  background-color: var(--bg-surface);
+  border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.error-code {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--bg-primary);
+  color: var(--accent);
+}
+
+.error-path {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.4rem;
+  background-color: var(--bg-primary);
+  color: var(--text-muted);
+  word-break: break-all;
+}
