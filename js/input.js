@@ -1,4 +1,3 @@
-// js/input.js
 import { playCursor, playSelect, playBack } from "./audio.js";
 import { navigate } from "./router.js";
 
@@ -9,7 +8,6 @@ let activeItemIndex = -1;
 let onBackHandler = null;
 let onGamepadChangeCallback = null;
 
-// Gamepad polling state
 let rafId = null;
 let isGamepadConnected = false;
 let lastRepeatTime = 0;
@@ -17,17 +15,10 @@ let prevButtons = { a: false, b: false };
 const REPEAT_DELAY_MS = 180;
 const STICK_DEADZONE = 0.5;
 
-/**
- * Returns the currently focused DOM element, or null if none is active.
- */
 function getCurrentElement() {
   return focusGroups[activeGroupIndex]?.elements[activeItemIndex] ?? null;
 }
 
-/**
- * Queries [data-focus-group] sections (or falls back to a single flat group)
- * inside the given container so mouse, keyboard, and gamepad share one cursor.
- */
 export function refreshFocusables(container = document.getElementById("app-view"), options = {}) {
   getCurrentElement()?.classList.remove("is-focused");
 
@@ -51,14 +42,12 @@ export function refreshFocusables(container = document.getElementById("app-view"
       focusGroups.push({ orientation, elements, lastIndex: -1 });
     }
   } else {
-    // Fallback for simple screens without explicit section wrappers
     const elements = Array.from(container.querySelectorAll("[data-focusable]"));
     if (elements.length > 0) {
       focusGroups.push({ orientation: "flat", elements, lastIndex: -1 });
     }
   }
 
-  // Sync mouse hover with the active console cursor
   focusGroups.forEach((group, gIdx) => {
     group.elements.forEach((el, iIdx) => {
       el.addEventListener("pointerenter", () => {
@@ -74,9 +63,6 @@ export function refreshFocusables(container = document.getElementById("app-view"
   }
 }
 
-/**
- * Moves the active console cursor to a specific (groupIndex, itemIndex).
- */
 export function setFocus(
   groupIndex,
   itemIndex,
@@ -107,10 +93,6 @@ export function setFocus(
   }
 }
 
-/**
- * Picks which item to land on when hopping between sections:
- * restores the section's last visited item, or aligns with the current column.
- */
 function resolveTargetItemIndex(targetGroup, fallbackIndex) {
   if (targetGroup.lastIndex >= 0 && targetGroup.lastIndex < targetGroup.elements.length) {
     return targetGroup.lastIndex;
@@ -118,10 +100,6 @@ function resolveTargetItemIndex(targetGroup, fallbackIndex) {
   return Math.min(fallbackIndex, targetGroup.elements.length - 1);
 }
 
-/**
- * Moves focus based on true 2D direction ("up" | "down" | "left" | "right"),
- * wrapping end-to-end both within a section and across sections.
- */
 function moveDirection(direction) {
   if (focusGroups.length === 0) return;
 
@@ -134,7 +112,6 @@ function moveDirection(direction) {
   const groupCount = focusGroups.length;
   const itemCount = group.elements.length;
 
-  // Fallback for screens without explicit data-focus-group sections
   if (group.orientation === "flat") {
     const delta = direction === "right" || direction === "down" ? 1 : -1;
     const next = (activeItemIndex + delta + itemCount) % itemCount;
@@ -142,8 +119,6 @@ function moveDirection(direction) {
     return;
   }
 
-  // Horizontal row (e.g., Cartridge Shelf, Applet Dock):
-  // Left/Right wraps within the row; Up/Down wraps across sections.
   if (group.orientation === "horizontal") {
     if (direction === "left") {
       const next = (activeItemIndex - 1 + itemCount) % itemCount;
@@ -160,8 +135,6 @@ function moveDirection(direction) {
     return;
   }
 
-  // Vertical list (e.g., Settings, Contact cards):
-  // Up/Down steps through items and wraps across sections (or back to start/end if single section).
   if (group.orientation === "vertical") {
     if (direction === "up") {
       if (activeItemIndex > 0) {
@@ -195,9 +168,6 @@ function moveDirection(direction) {
   }
 }
 
-/**
- * Activates the currently focused element (equivalent to clicking or pressing A).
- */
 function activateFocused() {
   const el = getCurrentElement();
   if (el) {
@@ -206,9 +176,6 @@ function activateFocused() {
   }
 }
 
-/**
- * Navigates back to the Home Launcher (or runs a screen-specific back handler).
- */
 function triggerBack() {
   if (onBackHandler) {
     playBack();
@@ -222,9 +189,6 @@ function triggerBack() {
   }
 }
 
-/**
- * Handles Arrow keys, Enter, and Escape globally.
- */
 function handleKeyDown(event) {
   const tag = document.activeElement?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -256,9 +220,6 @@ function handleKeyDown(event) {
   }
 }
 
-/**
- * Safely reads the first connected standard gamepad, returning null if unsupported or unplugged.
- */
 function getActiveGamepad() {
   if (typeof navigator === "undefined" || typeof navigator.getGamepads !== "function") {
     return null;
@@ -272,9 +233,6 @@ function getActiveGamepad() {
   return null;
 }
 
-/**
- * Extracts a single dominant direction from D-pad or Left Analog Stick.
- */
 function readGamepadDirection(pad) {
   if (pad.buttons[12]?.pressed) return "up";
   if (pad.buttons[13]?.pressed) return "down";
@@ -294,9 +252,6 @@ function readGamepadDirection(pad) {
   return null;
 }
 
-/**
- * Polls connected gamepads at 60fps via requestAnimationFrame.
- */
 function pollGamepad(timestamp) {
   const pad = getActiveGamepad();
   const nowConnected = Boolean(pad);
@@ -333,9 +288,6 @@ function pollGamepad(timestamp) {
   rafId = window.requestAnimationFrame(pollGamepad);
 }
 
-/**
- * Initializes global keyboard and Gamepad API listeners once at app boot.
- */
 export function initInput({ onGamepadChange } = {}) {
   onGamepadChangeCallback = onGamepadChange || null;
   window.addEventListener("keydown", handleKeyDown);

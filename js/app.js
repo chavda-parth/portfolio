@@ -11,16 +11,10 @@ const legendEl = document.getElementById("legend");
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-/**
- * Returns true when the visitor has enabled "Reduce Motion" in their OS settings.
- */
 export function prefersReducedMotion() {
   return reducedMotionQuery.matches;
 }
 
-/**
- * Formats the current local time like a console status bar (e.g., "07:31 AM").
- */
 function getFormattedTime() {
   return new Date().toLocaleTimeString([], {
     hour: "2-digit",
@@ -28,9 +22,6 @@ function getFormattedTime() {
   });
 }
 
-/**
- * Updates the top HUD controller status badge when a gamepad connects or disconnects.
- */
 function updateGamepadHud(connected, padId = "") {
   const gamepadEl = document.getElementById("hud-gamepad");
   if (!gamepadEl) return;
@@ -46,9 +37,6 @@ function updateGamepadHud(connected, padId = "") {
   }
 }
 
-/**
- * Renders the persistent top HUD and binds its interactive controls.
- */
 function renderHud() {
   const { audioEnabled } = getState();
 
@@ -95,9 +83,6 @@ function renderHud() {
   }, 15000);
 }
 
-/**
- * Renders the persistent bottom controller/keyboard prompt bar.
- */
 function renderLegend() {
   legendEl.innerHTML = `
     <span class="legend-item"><kbd class="key-badge">Arrows / D-Pad</kbd> Move</span>
@@ -106,10 +91,6 @@ function renderLegend() {
   `;
 }
 
-/**
- * Swaps screen content inside <main id="app-view">, restarts entrance animation,
- * and registers all [data-focusable] targets for keyboard/gamepad navigation.
- */
 function renderScreen(html) {
   appViewEl.classList.remove("screen-animate");
   appViewEl.innerHTML = html;
@@ -122,9 +103,6 @@ function renderScreen(html) {
   refreshFocusables(appViewEl, { autoFocusFirst: true });
 }
 
-/**
- * Bootstraps the Console OS shell, unified input layer, and client-side hash router.
- */
 function boot() {
   renderHud();
   renderLegend();

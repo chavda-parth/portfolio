@@ -1,9 +1,6 @@
 import { getProjectsBySlug } from "../data.js";
 import { markProjectVisited } from "../state.js";
 
-/**
- * Escapes HTML special characters to prevent markup injection from JSON or URL hashes.
- */
 function escapeHtml(value = "") {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -13,9 +10,6 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#39;");
 }
 
-/**
- * Safely decodes URL-encoded hash segments without throwing on malformed '%' sequences.
- */
 function safeDecodeSlug(rawSlug = "") {
   try {
     return decodeURIComponent(rawSlug);
@@ -68,9 +62,6 @@ function normalizeImageSrc(rawSrc) {
   }
 }
 
-/**
- * Renders the styled "Cartridge Not Found" 404 view for invalid slugs or unknown routes.
- */
 export function renderNotFoundScreen(badPath = "") {
   return `
     <section class="error-card" aria-label="Cartridge Not Found">
@@ -90,7 +81,6 @@ export function renderNotFoundScreen(badPath = "") {
 }
 
 /**
- * Loads and renders a project detail screen for the given slug.
  * Returns { html, isNotFound } so the router can play the error SFX on 404s.
  */
 export async function renderProjectDetailScreen(rawSlug) {

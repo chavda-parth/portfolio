@@ -8,7 +8,6 @@ function getCurrentPath() {
   return rawHash.slice(1);
 }
 
-// Assigning location.hash triggers the browser's 'hashchange' event.
 export function navigate(path) {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   window.location.hash = normalized;

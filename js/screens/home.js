@@ -9,9 +9,6 @@ const SYSTEM_APPLETS = [
   { href: "#/contact", icon: "✉️", label: "Contact" },
 ];
 
-/**
- * Escapes HTML special characters so JSON strings like "C#" or "<tag>" render safely.
- */
 function escapeHtml(value = "") {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -21,9 +18,6 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#39;");
 }
 
-/**
- * Builds the HTML markup for a single project cartridge card.
- */
 function renderCartridgeCard(project, index, visitedSlugs) {
   const numberLabel = String(index + 1).padStart(2, "0");
   const isVisited = visitedSlugs.includes(project.slug);
@@ -54,9 +48,6 @@ function renderCartridgeCard(project, index, visitedSlugs) {
   `;
 }
 
-/**
- * Renders the Home Launcher: horizontal project cartridge shelf + bottom System Applet dock.
- */
 export async function renderHomeScreen() {
   const { inspectedProjects = [] } = getState();
 

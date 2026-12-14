@@ -17,7 +17,6 @@ body {
   overflow-x: hidden;
 }
 
-/* --- Persistent Top HUD --- */
 #hud {
   display: flex;
   align-items: center;
@@ -82,7 +81,6 @@ body {
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-/* --- Dynamic Route Outlet --- */
 #app-view {
   width: 100%;
   max-width: 1200px;
@@ -93,7 +91,6 @@ body {
   justify-content: center;
 }
 
-/* --- Persistent Bottom Button Legend --- */
 #legend {
   display: flex;
   align-items: center;
@@ -123,7 +120,6 @@ body {
   font-size: 0.78rem;
 }
 
-/* --- Global Toast Container --- */
 #toasts {
   position: fixed;
   top: 4.25rem;
@@ -135,7 +131,6 @@ body {
   pointer-events: none;
 }
 
-/* --- Screen View Transitions --- */
 @keyframes screen-enter {
   from {
     opacity: 0;
@@ -151,7 +146,6 @@ body {
   animation: screen-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Accessibility: Honor OS "Reduce Motion" preference */
 @media (prefers-reduced-motion: reduce) {
   .screen-animate {
     animation: none;
@@ -182,7 +176,6 @@ body {
   margin-bottom: 0.65rem;
 }
 
-/* Horizontal Cartridge Shelf */
 .cartridge-shelf {
   display: flex;
   gap: 1.25rem;
@@ -298,7 +291,6 @@ body {
   animation: focus-pulse 1.4s ease-in-out infinite;
 }
 
-/* Bottom System Applet Dock */
 .applet-dock {
   display: flex;
   align-items: center;
@@ -461,7 +453,6 @@ body {
   gap: 0.85rem;
 }
 
-/* Styled "Cartridge Not Found" 404 Card */
 .error-card {
   max-width: 560px;
   margin: 0 auto;

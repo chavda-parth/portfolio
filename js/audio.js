@@ -10,9 +10,6 @@ const SOUND_MANIFEST = {
 
 const clipCache = new Map();
 
-/**
- * Preloads clip metadata once the visitor explicitly enables audio.
- */
 export function unlockAudio() {
   for (const [key, src] of Object.entries(SOUND_MANIFEST)) {
     if (!clipCache.has(key)) {
