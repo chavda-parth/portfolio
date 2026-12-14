@@ -4,6 +4,7 @@ import { unlockAudio, playSelect, playBack, playError } from "./audio.js";
 import { initInput, refreshFocusables } from "./input.js";
 import { renderHomeScreen } from "./screens/home.js";
 import { renderProjectDetailScreen, renderNotFoundScreen } from "./screens/project-detail.js";
+import { renderProfileScreen } from "./screens/profile.js";
 
 const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
@@ -157,13 +158,7 @@ function boot() {
 
     projectDetail: (slug) => onRouteRender(renderProjectDetailScreen(slug)),
 
-    "/profile": () =>
-      onRouteRender(`
-        <section>
-          <h1>Player Profile</h1>
-          <p><a href="#/" data-focusable>← Back to Launcher</a></p>
-        </section>
-      `),
+    "/profile": () => onRouteRender(renderProfileScreen()),
 
     "/tech-tree": () =>
       onRouteRender(`
