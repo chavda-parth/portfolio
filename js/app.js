@@ -5,6 +5,7 @@ import { initInput, refreshFocusables } from "./input.js";
 import { renderHomeScreen } from "./screens/home.js";
 import { renderProjectDetailScreen, renderNotFoundScreen } from "./screens/project-detail.js";
 import { renderProfileScreen } from "./screens/profile.js";
+import { renderTechTreeScreen } from "./screens/tech-tree.js";
 
 const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
@@ -92,13 +93,28 @@ function renderLegend() {
   `;
 }
 
-function renderScreen(html) {
+let activeCleanup = null;
+
+function renderScreen(html, onMount = null) {
+  if (typeof activeCleanup === "function") {
+    activeCleanup();
+    activeCleanup = null;
+  }
+
   appViewEl.classList.remove("screen-animate");
   appViewEl.innerHTML = html;
 
   if (!prefersReducedMotion()) {
     void appViewEl.offsetWidth;
     appViewEl.classList.add("screen-animate");
+  }
+
+  if (typeof onMount === "function") {
+    const screenRoot = appViewEl.firstElementChild || appViewEl;
+    const cleanup = onMount(screenRoot);
+    if (typeof cleanup === "function") {
+      activeCleanup = cleanup;
+    }
   }
 
   refreshFocusables(appViewEl, { autoFocusFirst: true });
@@ -121,11 +137,13 @@ function boot() {
     const renderId = ++activeRenderId;
 
     let html;
+    let onMount = null;
     try {
       const result = await contentOrPromise;
       if (result && typeof result === "object" && "html" in result) {
         html = result.html;
         if (result.isNotFound) sound = "error";
+        if (typeof result.onMount === "function") onMount = result.onMount;
       } else {
         html = result;
       }
@@ -150,7 +168,7 @@ function boot() {
       else playSelect();
     }
     isInitialLoad = false;
-    renderScreen(html);
+    renderScreen(html, onMount);
   }
 
   initRouter({
@@ -160,13 +178,7 @@ function boot() {
 
     "/profile": () => onRouteRender(renderProfileScreen()),
 
-    "/tech-tree": () =>
-      onRouteRender(`
-        <section>
-          <h1>Tech Tree</h1>
-          <p><a href="#/" data-focusable>← Back to Launcher</a></p>
-        </section>
-      `),
+    "/tech-tree": () => onRouteRender(renderTechTreeScreen()),
 
     "/visitor-badges": () =>
       onRouteRender(`
