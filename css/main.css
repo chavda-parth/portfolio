@@ -127,7 +127,6 @@ body {
   z-index: 100;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
   gap: 0.5rem;
   max-width: min(360px, calc(100vw - 3rem));
   pointer-events: none;
@@ -716,5 +715,245 @@ body {
 
   .tech-inspector {
     position: static;
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateX(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toast-exit {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12px) scale(0.98);
+  }
+}
+
+.toast {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--accent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--text-primary) 20%, transparent);
+  animation: toast-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast--leaving {
+  animation: toast-exit 180ms ease-in both;
+}
+
+.toast-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.65rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+}
+
+.toast-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.toast-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.toast-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.toast-message {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* --- Visitor Badges Screen --- */
+.badges-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.badges-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.badges-progress-bar {
+  width: 100%;
+  height: 10px;
+  appearance: none;
+  border: 1.5px solid color-mix(in srgb, var(--text-muted) 35%, transparent);
+  border-radius: 999px;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+.badges-progress-bar::-webkit-progress-bar {
+  background-color: var(--bg-primary);
+  border-radius: 999px;
+}
+
+.badges-progress-bar::-webkit-progress-value {
+  background-color: var(--accent);
+  border-radius: 999px;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.badges-progress-bar::-moz-progress-bar {
+  background-color: var(--accent);
+  border-radius: 999px;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.badge-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: 1rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid color-mix(in srgb, var(--text-muted) 28%, transparent);
+  text-align: left;
+  font: inherit;
+  cursor: default;
+}
+
+.badge-card.is-unlocked {
+  border-color: var(--accent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 18%, var(--bg-surface)),
+    var(--bg-surface)
+  );
+}
+
+.badge-card.is-locked {
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.badge-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.85rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  background-color: var(--bg-primary);
+  border: 2px solid color-mix(in srgb, var(--text-muted) 28%, transparent);
+}
+
+.badge-card.is-unlocked .badge-card-icon {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  border-color: var(--accent);
+}
+
+.badge-card-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.badge-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.badge-state-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--bg-primary);
+  color: var(--text-muted);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 35%, transparent);
+}
+
+.badge-card.is-unlocked .badge-state-pill {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  border-color: var(--accent);
+}
+
+.badge-card-desc {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  #toasts {
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast--leaving {
+    animation: none;
   }
 }
