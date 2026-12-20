@@ -117,52 +117,30 @@ export function markFirstBootComplete() {
   return true;
 }
 
-export function markProjectVisited(slug) {
-  if (typeof slug !== "string") return false;
-  const normalized = slug.trim();
+function addUniqueItem(key, value) {
+  if (typeof value !== "string") return false;
+  const normalized = value.trim();
   if (!normalized) return false;
 
   const visitorState = getState();
+  const list = visitorState[key];
+  if (!Array.isArray(list) || list.includes(normalized)) return false;
 
-  if (!visitorState.inspectedProjects.includes(normalized)) {
-    visitorState.inspectedProjects.push(normalized);
-    saveState(visitorState);
-    return true;
-  }
+  list.push(normalized);
+  saveState(visitorState);
+  return true;
+}
 
-  return false;
+export function markProjectVisited(slug) {
+  return addUniqueItem("inspectedProjects", slug);
 }
 
 export function unlockBadge(id) {
-  if (typeof id !== "string") return false;
-  const normalized = id.trim();
-  if (!normalized) return false;
-
-  const visitorState = getState();
-
-  if (!visitorState.badgesUnlocked.includes(normalized)) {
-    visitorState.badgesUnlocked.push(normalized);
-    saveState(visitorState);
-    return true;
-  }
-
-  return false;
+  return addUniqueItem("badgesUnlocked", id);
 }
 
 export function recordFinalBadgeCondition(conditionKey) {
-  if (typeof conditionKey !== "string") return false;
-  const normalized = conditionKey.trim();
-  if (!normalized) return false;
-
-  const visitorState = getState();
-
-  if (!visitorState.finalBadgeConditionsMet.includes(normalized)) {
-    visitorState.finalBadgeConditionsMet.push(normalized);
-    saveState(visitorState);
-    return true;
-  }
-
-  return false;
+  return addUniqueItem("finalBadgeConditionsMet", conditionKey);
 }
 
 // Resets in-memory state to defaults and 
