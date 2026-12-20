@@ -12,8 +12,15 @@ function sanitizeState(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
 
   const stringArray = (value, fallback) => 
-    Array.isArray(value) 
-      ? value.filter((item) => typeof item === "string") 
+    Array.isArray(value)
+      ? Array.from(
+        new Set(
+          value
+            .filter((item) => typeof item === "string")
+            .map((item) => item.trim())
+            .filter(Boolean)
+        )
+      )
       : fallback;
 
   return {
@@ -75,6 +82,7 @@ function saveState(value) {
       storage.set(VISITOR_KEY, value);
       return true;
     }
+    return false;
   } catch (error) {
     console.error('Failed to save state.', error);
     return false;
@@ -90,31 +98,62 @@ export function getState() {
 }
 
 export function setAudioEnabled(value) {
-  getState().audioEnabled = value;
-  return saveState(currentState);
+  const visitorState = getState();
+  visitorState.audioEnabled = Boolean(value);
+  return saveState(visitorState);
+}
+
+export function markFirstBootComplete() {
+  const visitorState = getState();
+  if (!visitorState.firstBoot) return false;
+
+  visitorState.firstBoot = false;
+  return saveState(visitorState);
 }
 
 export function markProjectVisited(slug) {
+  if (typeof slug !== "string") return false;
+  const normalized = slug.trim();
+  if (!normalized) return false;
+
   const visitorState = getState();
 
-  if (!visitorState.inspectedProjects.includes(slug)) {
-    visitorState.inspectedProjects.push(slug);
+  if (!visitorState.inspectedProjects.includes(normalized)) {
+    visitorState.inspectedProjects.push(normalized);
     return saveState(visitorState);
   }
+
+  return false;
 }
 
 export function unlockBadge(id) {
+  if (typeof id !== "string") return false;
+  const normalized = id.trim();
+  if (!normalized) return false;
+
   const visitorState = getState();
 
-  if (!visitorState.badgesUnlocked.includes(id)) {
-    visitorState.badgesUnlocked.push(id);
-
-    if (saveState(visitorState)) {
-      return true;
-    }
-
-    return false;
+  if (!visitorState.badgesUnlocked.includes(normalized)) {
+    visitorState.badgesUnlocked.push(normalized);
+    return saveState(visitorState);
   }
+
+  return false;
+}
+
+export function recordFinalBadgeCondition(conditionKey) {
+  if (typeof conditionKey !== "string") return false;
+  const normalized = conditionKey.trim();
+  if (!normalized) return false;
+
+  const visitorState = getState();
+
+  if (!visitorState.finalBadgeConditionsMet.includes(normalized)) {
+    visitorState.finalBadgeConditionsMet.push(normalized);
+    return saveState(visitorState);
+  }
+
+  return false;
 }
 
 export function resetProgress() {
