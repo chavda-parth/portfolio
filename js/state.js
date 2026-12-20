@@ -63,8 +63,9 @@ const storage = {
       console.error(`Failed to remove "${key}" from localstorage`, error);
     }
 
-    this.set(key, structuredClone(DEFAULT_STATE));
     currentState = structuredClone(DEFAULT_STATE);
+    lastSavePersisted = this.set(key, currentState);
+    return lastSavePersisted;
   }
 }
 
@@ -74,19 +75,13 @@ function loadState() {
 }
 
 let currentState = loadState();
+let lastSavePersisted = true;
 
 function saveState(value) {
-  try {
-    if (value != null) {
-      currentState = value;
-      storage.set(VISITOR_KEY, value);
-      return true;
-    }
-    return false;
-  } catch (error) {
-    console.error('Failed to save state.', error);
-    return false;
-  }
+  if (value == null) return false;
+  currentState = value;
+  lastSavePersisted = storage.set(VISITOR_KEY, value);
+  return lastSavePersisted;
 }
 
 export function getState() {
@@ -97,10 +92,20 @@ export function getState() {
   return currentState;
 }
 
+export function wasLastSavePersisted() {
+  return lastSavePersisted;
+}
+
+// Mutators below return true if in-memory state changed; 
+// check wasLastSavePersisted() for storage status.
 export function setAudioEnabled(value) {
   const visitorState = getState();
-  visitorState.audioEnabled = Boolean(value);
-  return saveState(visitorState);
+  const next = Boolean(value);
+  if (visitorState.audioEnabled === next) return false;
+
+  visitorState.audioEnabled = next;
+  saveState(visitorState);
+  return true;
 }
 
 export function markFirstBootComplete() {
@@ -108,7 +113,8 @@ export function markFirstBootComplete() {
   if (!visitorState.firstBoot) return false;
 
   visitorState.firstBoot = false;
-  return saveState(visitorState);
+  saveState(visitorState);
+  return true;
 }
 
 export function markProjectVisited(slug) {
@@ -120,7 +126,8 @@ export function markProjectVisited(slug) {
 
   if (!visitorState.inspectedProjects.includes(normalized)) {
     visitorState.inspectedProjects.push(normalized);
-    return saveState(visitorState);
+    saveState(visitorState);
+    return true;
   }
 
   return false;
@@ -135,7 +142,8 @@ export function unlockBadge(id) {
 
   if (!visitorState.badgesUnlocked.includes(normalized)) {
     visitorState.badgesUnlocked.push(normalized);
-    return saveState(visitorState);
+    saveState(visitorState);
+    return true;
   }
 
   return false;
@@ -150,12 +158,15 @@ export function recordFinalBadgeCondition(conditionKey) {
 
   if (!visitorState.finalBadgeConditionsMet.includes(normalized)) {
     visitorState.finalBadgeConditionsMet.push(normalized);
-    return saveState(visitorState);
+    saveState(visitorState);
+    return true;
   }
 
   return false;
 }
 
+// Resets in-memory state to defaults and 
+// returns whether clearing/saving localStorage succeeded.
 export function resetProgress() {
-  storage.reset(VISITOR_KEY);
+  return storage.reset(VISITOR_KEY);
 }
