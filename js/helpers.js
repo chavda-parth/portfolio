@@ -1,4 +1,32 @@
-export function normalizeLocalOrHttpsUrl(rawUrl) {
+export function escapeHtml(value = "") {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+// Allowlist http/https to block javascript:/data: schemes; bare domains default to https.
+export function normalizeExternalUrl(rawUrl = "", { httpsOnly = false } = {}) {
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("/\\")) return null;
+
+  const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed);
+  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
+
+  try {
+    const parsed = new URL(candidate);
+    if (httpsOnly && parsed.protocol !== "https:") return null;
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeLocalUrl(rawUrl) {
   if (typeof rawUrl !== "string") return null;
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
@@ -6,11 +34,24 @@ export function normalizeLocalOrHttpsUrl(rawUrl) {
   if (trimmed.startsWith("./") || (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\"))) {
     try {
       const resolved = new URL(trimmed, window.location.origin);
-      return resolved.origin === window.location.origin ? `${resolved.pathname}${resolved.search}${resolved.hash}` : null;
+      return resolved.origin === window.location.origin
+        ? `${resolved.pathname}${resolved.search}${resolved.hash}`
+        : null;
     } catch {
       return null;
     }
   }
+
+  return null;
+}
+
+export function normalizeLocalOrHttpsUrl(rawUrl) {
+  const localUrl = normalizeLocalUrl(rawUrl);
+  if (localUrl) return localUrl;
+
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
 
   try {
     const parsed = new URL(trimmed);

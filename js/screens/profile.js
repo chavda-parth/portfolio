@@ -1,39 +1,16 @@
 import { getProfile } from "../data.js";
 import { getState } from "../state.js";
-import { normalizeLocalOrHttpsUrl } from "../helpers.js";
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+import {
+  escapeHtml,
+  normalizeExternalUrl,
+  normalizeLocalOrHttpsUrl,
+} from "../helpers.js";
 
 function getInitials(name = "") {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "P1";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-// Allowlist http/https to block javascript:/data: schemes; bare domains default to https.
-function normalizeExternalUrl(rawUrl = "") {
-  if (typeof rawUrl !== "string") return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-
-  const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed);
-  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
-
-  try {
-    const parsed = new URL(candidate);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-    return parsed.href;
-  } catch {
-    return null;
-  }
 }
 
 function getSocialLabel(url) {
@@ -81,7 +58,7 @@ export async function renderProfileScreen() {
       : [];
 
   const socialButtons = rawSocials
-    .map(normalizeExternalUrl)
+    .map((url) => normalizeExternalUrl(url))
     .filter(Boolean)
     .map(
       (url) =>

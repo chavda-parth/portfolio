@@ -1,42 +1,17 @@
 import { getProjectsBySlug } from "../data.js";
 import { markProjectVisited } from "../state.js";
-import { normalizeLocalOrHttpsUrl } from "../helpers.js";
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+import {
+  escapeHtml,
+  normalizeExternalUrl,
+  normalizeLocalUrl,
+  normalizeLocalOrHttpsUrl,
+} from "../helpers.js";
 
 function safeDecodeSlug(rawSlug = "") {
   try {
     return decodeURIComponent(rawSlug);
   } catch {
     return rawSlug;
-  }
-}
-
-/**
- * Validates and normalizes external URLs (blocks javascript:/data: schemes,
- * and prefixes https:// for bare domains like "github.com/...").
- */
-function normalizeExternalUrl(rawUrl = "", { httpsOnly = false } = {}) {
-  const trimmed = String(rawUrl).trim();
-  if (!trimmed) return null;
-
-  const hasScheme = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed);
-  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
-
-  try {
-    const parsed = new URL(candidate);
-    if (httpsOnly && parsed.protocol !== "https:") return null;
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-    return parsed.href;
-  } catch {
-    return null;
   }
 }
 
@@ -108,7 +83,7 @@ export async function renderProjectDetailScreen(rawSlug) {
       `
       : "";
 
-  const demoUrl = normalizeExternalUrl(project.demoEmbedUrl, { httpsOnly: true });
+  const demoUrl = normalizeLocalUrl(project.demoEmbedUrl);
   const demoSection = demoUrl
     ? `
       <div class="detail-panel">

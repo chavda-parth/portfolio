@@ -1,15 +1,7 @@
 import { getVisitorBadges } from "../data.js";
 import { getState } from "../state.js";
 import { getBadgeIcon } from "../badges.js";
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+import { escapeHtml } from "../helpers.js";
 
 function getUnlockedCount(badges, unlockedIds) {
   const unlockedSet = new Set(unlockedIds);

@@ -48,7 +48,8 @@ export function getBadgeIcon(badge) {
   if (rawIcon && rawIcon.toLowerCase() !== "placeholder") {
     return rawIcon;
   }
-  return FALLBACK_ICONS[badge?.conditionKey] || "🏆";
+  const key = typeof badge?.conditionKey === "string" ? badge.conditionKey.trim() : "";
+  return Object.hasOwn(FALLBACK_ICONS, key) ? FALLBACK_ICONS[key] : "🏆";
 }
 
 function dismissToast(toastEl, onDone) {

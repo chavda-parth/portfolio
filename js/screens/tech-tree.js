@@ -1,14 +1,6 @@
 import { getTechTree } from "../data.js";
 import { playSelect } from "../audio.js";
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+import { escapeHtml } from "../helpers.js";
 
 /** 
  * Undirected graph (`nodeId -> Set<nodeId>`); 

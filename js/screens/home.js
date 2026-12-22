@@ -1,5 +1,6 @@
 import { getProjects } from "../data.js";
 import { getState } from "../state.js";
+import { escapeHtml } from "../helpers.js";
 
 const SYSTEM_APPLETS = [
   { href: "#/profile", icon: "👤", label: "Profile" },
@@ -8,15 +9,6 @@ const SYSTEM_APPLETS = [
   { href: "#/settings", icon: "⚙️", label: "Settings" },
   { href: "#/contact", icon: "✉️", label: "Contact" },
 ];
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 function renderCartridgeCard(project, index, visitedSlugs) {
   const numberLabel = String(index + 1).padStart(2, "0");
