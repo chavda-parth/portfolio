@@ -1,5 +1,6 @@
 import { getProjectsBySlug } from "../data.js";
 import { markProjectVisited } from "../state.js";
+import { normalizeLocalOrHttpsUrl } from "../helpers.js";
 
 function escapeHtml(value = "") {
   return String(value)
@@ -34,29 +35,6 @@ function normalizeExternalUrl(rawUrl = "", { httpsOnly = false } = {}) {
     if (httpsOnly && parsed.protocol !== "https:") return null;
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
     return parsed.href;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Validates screenshot paths: allows local relative paths ("./..." or "/...",
- * excluding protocol-relative "//") or explicit https: URLs.
- */
-function normalizeImageSrc(rawSrc) {
-  if (typeof rawSrc !== "string") return null;
-
-  const trimmed = rawSrc.trim();
-
-  if (!trimmed) return null;
-
-  if (trimmed.startsWith("./") || (trimmed.startsWith("/") && !trimmed.startsWith("//"))) {
-    return trimmed;
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "https:" ? parsed.href : null;
   } catch {
     return null;
   }
@@ -104,7 +82,7 @@ export async function renderProjectDetailScreen(rawSlug) {
     : "";
 
   const screenshots = Array.isArray(project.screenshots)
-    ? project.screenshots.map(normalizeImageSrc).filter(Boolean)
+    ? project.screenshots.map(normalizeLocalOrHttpsUrl).filter(Boolean)
     : [];
 
   const gallerySection =

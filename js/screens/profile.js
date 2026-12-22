@@ -1,5 +1,6 @@
 import { getProfile } from "../data.js";
 import { getState } from "../state.js";
+import { normalizeLocalOrHttpsUrl } from "../helpers.js";
 
 function escapeHtml(value = "") {
   return String(value)
@@ -30,24 +31,6 @@ function normalizeExternalUrl(rawUrl = "") {
     const parsed = new URL(candidate);
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
     return parsed.href;
-  } catch {
-    return null;
-  }
-}
-
-// Restrict to local paths and HTTPS URLs; reject "//" to prevent protocol-relative redirects.
-function normalizeResumeUrl(rawUrl = "") {
-  if (typeof rawUrl !== "string") return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-
-  if (trimmed.startsWith("./") || (trimmed.startsWith("/") && !trimmed.startsWith("//"))) {
-    return trimmed;
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "https:" ? parsed.href : null;
   } catch {
     return null;
   }
@@ -106,7 +89,7 @@ export async function renderProfileScreen() {
     )
     .join("");
 
-  const resumeUrl = normalizeResumeUrl(profile?.resumeUrl || info.resumeUrl || "");
+  const resumeUrl = normalizeLocalOrHttpsUrl(profile?.resumeUrl || info.resumeUrl || "");
   const resumeAction = resumeUrl
     ? `<a href="${escapeHtml(resumeUrl)}" class="console-btn console-btn--primary" download target="_blank" rel="noopener noreferrer" data-focusable>Download Resume ↗</a>`
     : `<span class="console-btn console-btn--disabled" aria-disabled="true">Resume (Coming Soon)</span>`;
