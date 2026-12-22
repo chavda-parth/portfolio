@@ -4,6 +4,15 @@
 .vscode
 .DS_Store
 .assetsignore
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.log
+*.bak
+diff.txt
 wrangler.jsonc
 README.md
 *.md
