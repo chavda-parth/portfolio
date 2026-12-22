@@ -27,7 +27,7 @@ export function initRouter(routes) {
       }
     }
 
-    if (typeof routes[path] === "function") {
+    if (path.startsWith("/") && Object.hasOwn(routes, path) && typeof routes[path] === "function") {
       routes[path]();
       return;
     }
