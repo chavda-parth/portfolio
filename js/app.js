@@ -6,6 +6,13 @@ import { renderHomeScreen } from "./screens/home.js";
 import { renderProjectDetailScreen, renderNotFoundScreen } from "./screens/project-detail.js";
 import { renderProfileScreen } from "./screens/profile.js";
 import { renderTechTreeScreen } from "./screens/tech-tree.js";
+import { renderVisitorBadgesScreen } from "./screens/visitor-badges.js";
+import {
+  initBadges,
+  evaluateBadges,
+  recordDiscoveryMilestone,
+  notifyGamepadConnected
+} from "./badges.js";
 
 const hudEl = document.getElementById("hud");
 const appViewEl = document.getElementById("app-view");
@@ -76,6 +83,7 @@ function renderHud() {
     if (nextState) {
       unlockAudio();
       playSelect();
+      evaluateBadges();
     }
   });
 
@@ -127,22 +135,35 @@ function boot() {
   initInput({
     onGamepadChange: (connected, padId) => {
       updateGamepadHud(connected, padId);
+      if (connected) {
+        notifyGamepadConnected();
+      }
     },
   });
+
+  window.addEventListener("portfolio:tech-tree-complete", () => {
+    recordDiscoveryMilestone("tech-tree-complete");
+  });
+
+  initBadges();
 
   let isInitialLoad = true;
   let activeRenderId = 0;
 
-  async function onRouteRender(contentOrPromise, sound = "select") {
+  async function onRouteRender(contentOrPromise, sound = "select", onAfterRender = null) {
     const renderId = ++activeRenderId;
 
     let html;
     let onMount = null;
+    let isRenderOk = true;
     try {
       const result = await contentOrPromise;
       if (result && typeof result === "object" && "html" in result) {
         html = result.html;
-        if (result.isNotFound) sound = "error";
+        if (result.isNotFound) {
+          sound = "error";
+          isRenderOk = false;
+        }
         if (typeof result.onMount === "function") onMount = result.onMount;
       } else {
         html = result;
@@ -157,6 +178,7 @@ function boot() {
         </section>
       `;
       sound = "error";
+      isRenderOk = false;
     }
 
     // Discard stale async renders if the user navigated again mid-fetch
@@ -169,40 +191,56 @@ function boot() {
     }
     isInitialLoad = false;
     renderScreen(html, onMount);
+
+    if (isRenderOk && typeof onAfterRender === "function") {
+      onAfterRender();
+    }
   }
 
   initRouter({
     "/": () => onRouteRender(renderHomeScreen(), "back"),
 
-    projectDetail: (slug) => onRouteRender(renderProjectDetailScreen(slug)),
+    projectDetail: (slug) =>
+      onRouteRender(renderProjectDetailScreen(slug), "select", () => {
+        evaluateBadges();
+      }),
 
-    "/profile": () => onRouteRender(renderProfileScreen()),
+    "/profile": () =>
+      onRouteRender(renderProfileScreen(), "select", () => {
+        recordDiscoveryMilestone("profile");
+      }),
 
     "/tech-tree": () => onRouteRender(renderTechTreeScreen()),
 
-    "/visitor-badges": () =>
-      onRouteRender(`
-        <section>
-          <h1>Visitor Badges</h1>
-          <p><a href="#/" data-focusable>← Back to Launcher</a></p>
-        </section>
-      `),
+    "/visitor-badges": () => onRouteRender(renderVisitorBadgesScreen()),
 
     "/settings": () =>
-      onRouteRender(`
+      onRouteRender(
+        `
         <section>
           <h1>System Settings</h1>
           <p><a href="#/" data-focusable>← Back to Launcher</a></p>
         </section>
-      `),
+        `,
+        "select",
+        () => {
+          recordDiscoveryMilestone("settings");
+        }
+      ),
 
     "/contact": () =>
-      onRouteRender(`
+      onRouteRender(
+        `
         <section>
           <h1>Contact / Quest Hub</h1>
           <p><a href="#/" data-focusable>← Back to Launcher</a></p>
         </section>
-      `),
+        `,
+        "select",
+        () => {
+          recordDiscoveryMilestone("contact");
+        }
+      ),
 
     notFound: (badPath) =>
       onRouteRender(renderNotFoundScreen(badPath), "error")

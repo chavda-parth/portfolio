@@ -23,7 +23,7 @@
   {
     "id": "connect-gamepad",
     "title": "I Choose You",
-    "description": "Connect a gamepad/controller to your device. That's it. Hey, yk you can fake one right? If your realllyyyy need this badge.",
+    "description": "Connect a gamepad/controller to your device. That's it. Hey, yk you can fake one right? If you realllyyyy need this badge.",
     "conditionKey": "gamepad_detected",
     "icon": ""
   },
