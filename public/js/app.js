@@ -7,6 +7,7 @@ import { renderProjectDetailScreen, renderNotFoundScreen } from "./screens/proje
 import { renderProfileScreen } from "./screens/profile.js";
 import { renderTechTreeScreen } from "./screens/tech-tree.js";
 import { renderVisitorBadgesScreen } from "./screens/visitor-badges.js";
+import { renderSettingsScreen } from "./screens/settings.js";
 import {
   initBadges,
   evaluateBadges,
@@ -74,11 +75,21 @@ function renderHud() {
   });
 
   const audioBtn = document.getElementById("hud-audio-btn");
+  const syncAudioHud = () => {
+    const enabled = Boolean(getState().audioEnabled);
+    audioBtn.setAttribute("aria-pressed", String(enabled));
+    audioBtn.textContent = enabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+  };
   audioBtn.addEventListener("click", () => {
     const nextState = !getState().audioEnabled;
     setAudioEnabled(nextState);
-    audioBtn.setAttribute("aria-pressed", String(nextState));
-    audioBtn.textContent = nextState ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    syncAudioHud();
+
+    window.dispatchEvent(
+      new CustomEvent("portfolio:audio-changed", {
+        detail: { enabled: nextState }
+      })
+    );
 
     if (nextState) {
       unlockAudio();
@@ -86,6 +97,8 @@ function renderHud() {
       evaluateBadges();
     }
   });
+
+  window.addEventListener("portfolio:audio-changed", syncAudioHud);
 
   const clockEl = document.getElementById("hud-clock");
   setInterval(() => {
@@ -135,6 +148,11 @@ function boot() {
   initInput({
     onGamepadChange: (connected, padId) => {
       updateGamepadHud(connected, padId);
+      window.dispatchEvent(
+        new CustomEvent("portfolio:gamepad-changed", {
+          detail: { connected, padId }
+        })
+      );
       if (connected) {
         notifyGamepadConnected();
       }
@@ -215,18 +233,9 @@ function boot() {
     "/visitor-badges": () => onRouteRender(renderVisitorBadgesScreen()),
 
     "/settings": () =>
-      onRouteRender(
-        `
-        <section>
-          <h1>System Settings</h1>
-          <p><a href="#/" data-focusable>← Back to Launcher</a></p>
-        </section>
-        `,
-        "select",
-        () => {
-          recordDiscoveryMilestone("settings");
-        }
-      ),
+      onRouteRender(renderSettingsScreen(), "select", () => {
+        recordDiscoveryMilestone("settings");
+      }),
 
     "/contact": () =>
       onRouteRender(
