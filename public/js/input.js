@@ -7,6 +7,7 @@ let activeGroupIndex = -1;
 let activeItemIndex = -1;
 let onBackHandler = null;
 let onGamepadChangeCallback = null;
+let focusListenersController = null;
 
 let rafId = null;
 let isGamepadConnected = false;
@@ -26,6 +27,9 @@ export function refreshFocusables(container = document.getElementById("app-view"
   activeGroupIndex = -1;
   activeItemIndex = -1;
   onBackHandler = typeof options.onBack === "function" ? options.onBack : null;
+
+  focusListenersController?.abort();
+  focusListenersController = null;
 
   if (!container) return;
 
@@ -48,13 +52,20 @@ export function refreshFocusables(container = document.getElementById("app-view"
     }
   }
 
+  focusListenersController = new AbortController();
+  const { signal } = focusListenersController;
+
   focusGroups.forEach((group, gIdx) => {
     group.elements.forEach((el, iIdx) => {
-      el.addEventListener("pointerenter", () => {
-        if (activeGroupIndex !== gIdx || activeItemIndex !== iIdx) {
-          setFocus(gIdx, iIdx, { playSound: false, scrollIntoView: false });
-        }
-      });
+      el.addEventListener(
+        "pointerenter",
+        () => {
+          if (activeGroupIndex !== gIdx || activeItemIndex !== iIdx) {
+            setFocus(gIdx, iIdx, { playSound: false, scrollIntoView: false });
+          }
+        },
+        { signal }
+      );
     });
   });
 
