@@ -83,7 +83,6 @@ function renderHud() {
   audioBtn.addEventListener("click", () => {
     const nextState = !getState().audioEnabled;
     setAudioEnabled(nextState);
-    syncAudioHud();
 
     window.dispatchEvent(
       new CustomEvent("portfolio:audio-changed", {

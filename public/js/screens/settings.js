@@ -386,7 +386,6 @@ export function renderSettingsScreen() {
     audioBtn?.addEventListener("click", () => {
       const nextEnabled = !getState().audioEnabled;
       setAudioEnabled(nextEnabled);
-      syncAudioUI();
 
       window.dispatchEvent(
         new CustomEvent("portfolio:audio-changed", {
@@ -415,7 +414,6 @@ export function renderSettingsScreen() {
       scheduleInitialBootBadge();
       closeConfirm({ playSound: false, focusTrigger: true });
 
-      syncAudioUI();
       applyStorageStatus(persisted);
       syncProgressSummary();
 
