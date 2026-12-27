@@ -64,8 +64,7 @@ const storage = {
     }
 
     currentState = structuredClone(DEFAULT_STATE);
-    lastSavePersisted = this.set(key, currentState);
-    return lastSavePersisted;
+    return setLastSavePersisted(this.set(key, currentState));
   }
 }
 
@@ -77,11 +76,22 @@ function loadState() {
 let currentState = loadState();
 let lastSavePersisted = true;
 
+function setLastSavePersisted(persisted) {
+  const next = Boolean(persisted);
+  if (lastSavePersisted === next) return next;
+  lastSavePersisted = next;
+  window.dispatchEvent(
+    new CustomEvent("portfolio:storage-changed", {
+      detail: { persistent: next }
+    })
+  );
+  return next;
+}
+
 function saveState(value) {
   if (value == null) return false;
   currentState = value;
-  lastSavePersisted = storage.set(VISITOR_KEY, value);
-  return lastSavePersisted;
+  return setLastSavePersisted(storage.set(VISITOR_KEY, value));
 }
 
 export function getState() {

@@ -297,9 +297,20 @@ export function renderSettingsScreen() {
       applyPillState(gamepadStatusEl, status.label, status.variant, status.title);
     }
 
-    function syncStorageUI() {
-      const status = getStorageStatus();
-      applyPillState(storageStatusEl, status.label, status.variant);
+    function applyStorageStatus(persistent) {
+      applyPillState(
+        storageStatusEl,
+        persistent ? "Persistent" : "Session Only",
+        persistent ? "active" : "warn"
+      )
+    }
+
+    function handleStorageChanged(event) {
+      const persistent = typeof event?.detail?.persistent === "boolean"
+                            ? event.detail.persistent
+                            : wasLastSavePersisted();
+      
+                            applyStorageStatus(persistent);
     }
 
     function syncProgressSummary() {
@@ -356,7 +367,6 @@ export function renderSettingsScreen() {
       const nextEnabled = !getState().audioEnabled;
       setAudioEnabled(nextEnabled);
       syncAudioUI();
-      syncStorageUI();
 
       window.dispatchEvent(
         new CustomEvent("portfolio:audio-changed", {
@@ -386,7 +396,7 @@ export function renderSettingsScreen() {
       closeConfirm({ playSound: false, focusTrigger: true });
 
       syncAudioUI();
-      syncStorageUI();
+      applyStorageStatus(persisted);
       syncProgressSummary();
 
       window.dispatchEvent(
@@ -405,6 +415,7 @@ export function renderSettingsScreen() {
       });
     });
 
+    window.addEventListener("portfolio:storage-changed", handleStorageChanged);
     window.addEventListener("portfolio:audio-changed", syncAudioUI);
     window.addEventListener("portfolio:badge-unlocked", syncProgressSummary);
     window.addEventListener("portfolio:gamepad-changed", syncGamepadUI);
@@ -413,6 +424,9 @@ export function renderSettingsScreen() {
     reducedMotionQuery?.addEventListener?.("change", syncMotionUI);
 
     return () => {
+      window.removeEventListener(
+        "portfolio:storage-changed", handleStorageChanged
+      );
       window.removeEventListener("portfolio:audio-changed", syncAudioUI);
       window.removeEventListener("portfolio:badge-unlocked", syncProgressSummary);
       window.removeEventListener("portfolio:gamepad-changed", syncGamepadUI);
