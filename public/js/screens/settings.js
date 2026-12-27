@@ -39,6 +39,20 @@ function getStorageStatus() {
     : { label: "Session Only", variant: "warn" };
 }
 
+const DISCONNECTED_GAMEPAD_STATUS = {
+  label: "Not Detected",
+  variant: "muted",
+  title: "Connect a controller and press any button to activate."
+};
+
+function formatConnectedGamepad(padId = "") {
+  return {
+    label: "Connected",
+    variant: "active",
+    title: padId ? `Controller: ${padId}` : "Controller connected",
+  };
+}
+
 function getGamepadStatus() {
   if (
     typeof navigator === "undefined" ||
@@ -56,11 +70,7 @@ function getGamepadStatus() {
     if (pads) {
       for (const pad of pads) {
         if (pad && pad.connected) {
-          return {
-            label: "Connected",
-            variant: "active",
-            title: pad.id ? `Controller: ${pad.id}` : "Controller connected",
-          };
+          return formatConnectedGamepad(pad.id);
         }
       }
     }
@@ -72,11 +82,7 @@ function getGamepadStatus() {
     };
   }
 
-  return {
-    label: "Not Detected",
-    variant: "muted",
-    title: "Connect a controller and press any button to activate",
-  };
+  return DISCONNECTED_GAMEPAD_STATUS;
 }
 
 function formatProgressSummary(state) {
@@ -292,9 +298,25 @@ export function renderSettingsScreen() {
       );
     }
 
-    function syncGamepadUI() {
-      const status = getGamepadStatus();
-      applyPillState(gamepadStatusEl, status.label, status.variant, status.title);
+    function syncGamepadUI(event) {
+      let status;
+
+      if (typeof event?.detail?.connected === "boolean") {
+        if (event.detail.connected) {
+          status = formatConnectedGamepad(event.detail.padId);
+        } else {
+          status = DISCONNECTED_GAMEPAD_STATUS;
+        }
+      } else {
+        status = getGamepadStatus();
+      }
+
+      applyPillState(
+        gamepadStatusEl, 
+        status.label, 
+        status.variant, 
+        status.title
+      );
     }
 
     function applyStorageStatus(persistent) {
@@ -419,8 +441,6 @@ export function renderSettingsScreen() {
     window.addEventListener("portfolio:audio-changed", syncAudioUI);
     window.addEventListener("portfolio:badge-unlocked", syncProgressSummary);
     window.addEventListener("portfolio:gamepad-changed", syncGamepadUI);
-    window.addEventListener("gamepadconnected", syncGamepadUI);
-    window.addEventListener("gamepaddisconnected", syncGamepadUI);
     reducedMotionQuery?.addEventListener?.("change", syncMotionUI);
 
     return () => {
@@ -430,8 +450,6 @@ export function renderSettingsScreen() {
       window.removeEventListener("portfolio:audio-changed", syncAudioUI);
       window.removeEventListener("portfolio:badge-unlocked", syncProgressSummary);
       window.removeEventListener("portfolio:gamepad-changed", syncGamepadUI);
-      window.removeEventListener("gamepadconnected", syncGamepadUI);
-      window.removeEventListener("gamepaddisconnected", syncGamepadUI);
       reducedMotionQuery?.removeEventListener?.("change", syncMotionUI);
     };
   }
