@@ -1,4 +1,4 @@
-import { playCursor, playSelect, playBack } from "./audio.js";
+import { playCursor, playBack } from "./audio.js";
 import { navigate } from "./router.js";
 
 // Each group: { orientation: "horizontal" | "vertical" | "flat", elements: HTMLElement[], lastIndex: number }
@@ -182,7 +182,6 @@ function moveDirection(direction) {
 function activateFocused() {
   const el = getCurrentElement();
   if (el) {
-    playSelect();
     el.click();
   }
 }

@@ -163,6 +163,12 @@ function boot() {
     recordDiscoveryMilestone("tech-tree-complete");
   });
 
+  appViewEl.addEventListener("click", (event) => {
+    if (event.target.closest('a[target="_blank"][href]')) {
+      playSelect();
+    }
+  });
+
   initBadges();
 
   let isInitialLoad = true;
