@@ -104,6 +104,17 @@ export function setFocus(
   }
 }
 
+export function focusElement(el, options) {
+  if (!el) return;
+  for (let groupIndex = 0; groupIndex < focusGroups.length; groupIndex++) {
+    const itemIndex = focusGroups[groupIndex].elements.indexOf(el);
+    if (itemIndex !== -1) {
+      setFocus(groupIndex, itemIndex, options);
+      return;
+    }
+  } 
+}
+
 function resolveTargetItemIndex(targetGroup, fallbackIndex) {
   if (targetGroup.lastIndex >= 0 && targetGroup.lastIndex < targetGroup.elements.length) {
     return targetGroup.lastIndex;

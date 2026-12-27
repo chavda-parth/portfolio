@@ -10,10 +10,8 @@ import {
   scheduleInitialBootBadge,
   showToast,
 } from "../badges.js";
-import { refreshFocusables, setFocus } from "../input.js";
+import { refreshFocusables, focusElement } from "../input.js";
 import { escapeHtml } from "../helpers.js";
-
-const RESET_FOCUS_GROUP_INDEX = 2;
 
 function getReducedMotionQuery() {
   return typeof window.matchMedia === "function"
@@ -358,7 +356,7 @@ export function renderSettingsScreen() {
       refreshFocusables(appViewEl, {
         onBack: () => closeConfirm({ playSound: false, focusTrigger: true }),
       });
-      setFocus(RESET_FOCUS_GROUP_INDEX, 0, { playSound: false });
+      focusElement(cancelResetBtn, { playSound: false });
     }
 
     function closeConfirm({ playSound = false, focusTrigger = false } = {}) {
@@ -381,7 +379,7 @@ export function renderSettingsScreen() {
 
       refreshFocusables(appViewEl);
       if (focusTrigger) {
-        setFocus(RESET_FOCUS_GROUP_INDEX, 0, { playSound: false });
+        focusElement(resetTriggerBtn, { playSound: false });
       }
     }
 
