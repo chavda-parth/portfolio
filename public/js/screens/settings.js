@@ -240,6 +240,7 @@ export function renderSettingsScreen() {
               type="button"
               id="settings-cancel-reset"
               class="console-btn"
+              aria-describedby="settings-confirm-msg"
             >
               Cancel
             </button>
@@ -247,6 +248,7 @@ export function renderSettingsScreen() {
               type="button"
               id="settings-confirm-reset"
               class="console-btn console-btn--danger"
+              aria-describedby="settings-confirm-msg"
             >
               Yes, Reset Everything
             </button>
