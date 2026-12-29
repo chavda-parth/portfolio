@@ -4,7 +4,7 @@
     "strict": true
   },
   "tasks": {
-    "check": "deno check src/state.ts src/helpers.ts src/router.ts src/data.ts src/types.ts src/audio.ts src/input.ts src/badges.ts",
+    "check": "deno check src/state.ts src/helpers.ts src/router.ts src/data.ts src/types.ts src/audio.ts src/input.ts src/badges.ts src/screens/home.ts src/screens/profile.ts src/screens/project-detail.ts src/screens/tech-tree.ts src/screens/visitor-badges.ts src/screens/settings.ts",
     "lint": "deno lint src",
     "fmt": "deno fmt src",
     "build": "deno bundle --platform=browser --check --minify --sourcemap -o public/js/app.js src/app.ts"
