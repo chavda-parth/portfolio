@@ -119,7 +119,7 @@ export function setFocus(
     0,
     Math.min(itemIndex, targetGroup.elements.length - 1),
   );
-  
+
   const targetElement = targetGroup.elements[clampedItem];
   if (groupIndex === activeGroupIndex && clampedItem === activeItemIndex) {
     if (document.activeElement !== targetElement) {

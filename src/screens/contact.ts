@@ -191,7 +191,9 @@ export async function renderContactScreen(): Promise<ScreenResult> {
     ? `
       <div class="contact-email-bar">
         <div class="contact-email-meta">
-          <code id="contact-email-address" class="contact-email-address">${escapeHtml(email)}</code>
+          <code id="contact-email-address" class="contact-email-address">${
+      escapeHtml(email)
+    }</code>
           <p class="contact-email-note">
             Static, zero-backend comms — copy the address or open your mail client directly.
           </p>

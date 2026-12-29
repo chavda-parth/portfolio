@@ -11,6 +11,7 @@ import { renderProfileScreen } from "./screens/profile.ts";
 import { renderTechTreeScreen } from "./screens/tech-tree.ts";
 import { renderVisitorBadgesScreen } from "./screens/visitor-badges.ts";
 import { renderSettingsScreen } from "./screens/settings.ts";
+import { renderContactScreen } from "./screens/contact.ts";
 import {
   evaluateBadges,
   initBadges,
@@ -278,12 +279,7 @@ function boot(): void {
 
     "/contact": () =>
       onRouteRender(
-        `
-        <section>
-          <h1>Contact / Quest Hub</h1>
-          <p><a href="#/" data-focusable>← Back to Launcher</a></p>
-        </section>
-        `,
+        renderContactScreen(),
         "select",
         () => {
           recordDiscoveryMilestone("contact");
