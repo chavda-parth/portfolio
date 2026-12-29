@@ -30,11 +30,17 @@ function renderBadgeCard(badge: VisitorBadge, isUnlocked: boolean): string {
       <div class="badge-card-icon" aria-hidden="true">${escapeHtml(icon)}</div>
       <div class="badge-card-body">
         <div class="badge-card-head">
-          <h2 class="badge-card-title">${escapeHtml(badge.title || badge.id)}</h2>
+          <h2 class="badge-card-title">${
+    escapeHtml(badge.title || badge.id)
+  }</h2>
           <span class="badge-state-pill">${stateLabel}</span>
         </div>
         <p class="badge-card-desc">
-          ${escapeHtml(badge.description || "Explore the portfolio to unlock this badge.")}
+          ${
+    escapeHtml(
+      badge.description || "Explore the portfolio to unlock this badge.",
+    )
+  }
         </p>
       </div>
     </article>

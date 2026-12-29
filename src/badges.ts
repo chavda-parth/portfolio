@@ -21,13 +21,15 @@ const FALLBACK_ICONS: Record<string, string> = {
   full_site_discovered: "👑",
 };
 
-export const REQUIRED_DISCOVERY_MILESTONES = Object.freeze([
-  "projects-all",
-  "profile",
-  "tech-tree-complete",
-  "settings",
-  "contact",
-] as const);
+export const REQUIRED_DISCOVERY_MILESTONES = Object.freeze(
+  [
+    "projects-all",
+    "profile",
+    "tech-tree-complete",
+    "settings",
+    "contact",
+  ] as const,
+);
 
 export type DiscoveryMilestone = (typeof REQUIRED_DISCOVERY_MILESTONES)[number];
 
@@ -259,7 +261,9 @@ async function ensureInitialized(): Promise<boolean> {
       ) {
         validProjectSlugs = new Set(
           projectsResult.value
-            .map((proj) => (typeof proj?.slug === "string" ? proj.slug.trim() : ""))
+            .map((
+              proj,
+            ) => (typeof proj?.slug === "string" ? proj.slug.trim() : ""))
             .filter(Boolean),
         );
       } else {
@@ -327,7 +331,9 @@ export async function evaluateBadges(): Promise<void> {
 export async function recordDiscoveryMilestone(
   milestone: DiscoveryMilestone,
 ): Promise<void> {
-  if (!(REQUIRED_DISCOVERY_MILESTONES as readonly string[]).includes(milestone)) {
+  if (
+    !(REQUIRED_DISCOVERY_MILESTONES as readonly string[]).includes(milestone)
+  ) {
     return;
   }
 

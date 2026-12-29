@@ -7,7 +7,7 @@
     "check": "deno check src/app.ts",
     "lint": "deno lint src",
     "fmt": "deno fmt src",
-    "build": "deno bundle --platform=browser --check --minify --sourcemap -o public/js/app.js src/app.ts",
+    "build": "deno bundle --platform=browser --check --minify -o public/js/app.js src/app.ts",
     "dev": "deno bundle --platform=browser --watch --sourcemap -o public/js/app.js src/app.ts"
   }
 }

@@ -69,7 +69,11 @@ export async function renderProfileScreen(): Promise<string> {
     .filter((url): url is string => url !== null)
     .map(
       (url) =>
-        `<a href="${escapeHtml(url)}" class="console-btn" target="_blank" rel="noopener noreferrer" data-focusable>${escapeHtml(getSocialLabel(url))} ↗</a>`,
+        `<a href="${
+          escapeHtml(url)
+        }" class="console-btn" target="_blank" rel="noopener noreferrer" data-focusable>${
+          escapeHtml(getSocialLabel(url))
+        } ↗</a>`,
     )
     .join("");
 
@@ -77,13 +81,18 @@ export async function renderProfileScreen(): Promise<string> {
     profile?.resumeUrl || info.resumeUrl || "",
   );
   const resumeAction = resumeUrl
-    ? `<a href="${escapeHtml(resumeUrl)}" class="console-btn console-btn--primary" download target="_blank" rel="noopener noreferrer" data-focusable>Download Resume ↗</a>`
+    ? `<a href="${
+      escapeHtml(resumeUrl)
+    }" class="console-btn console-btn--primary" download target="_blank" rel="noopener noreferrer" data-focusable>Download Resume ↗</a>`
     : `<span class="console-btn console-btn--disabled" aria-disabled="true">Resume (Coming Soon)</span>`;
 
   const statRows = [
     { label: "Class", value: role },
     { label: "Archetype", value: humanType },
-    { label: "Cartridges Played", value: String(state.inspectedProjects.length) },
+    {
+      label: "Cartridges Played",
+      value: String(state.inspectedProjects.length),
+    },
     { label: "Badges Unlocked", value: String(state.badgesUnlocked.length) },
   ]
     .map(
@@ -105,7 +114,9 @@ export async function renderProfileScreen(): Promise<string> {
 
       <header class="detail-hero">
         <div class="profile-header">
-          <div class="profile-avatar" aria-hidden="true">${escapeHtml(initials)}</div>
+          <div class="profile-avatar" aria-hidden="true">${
+    escapeHtml(initials)
+  }</div>
           <div class="profile-identity">
             <span class="cartridge-index">PLAYER PROFILE</span>
             <h1 class="detail-title">${escapeHtml(name)}</h1>

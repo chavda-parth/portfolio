@@ -28,8 +28,9 @@ let focusGroups: FocusGroup[] = [];
 let activeGroupIndex = -1;
 let activeItemIndex = -1;
 let onBackHandler: (() => void) | null = null;
-let onGamepadChangeCallback: ((connected: boolean, padId: string) => void) | null =
-  null;
+let onGamepadChangeCallback:
+  | ((connected: boolean, padId: string) => void)
+  | null = null;
 let focusListenersController: AbortController | null = null;
 
 let rafId: number | null = null;
@@ -118,7 +119,23 @@ export function setFocus(
     0,
     Math.min(itemIndex, targetGroup.elements.length - 1),
   );
-  if (groupIndex === activeGroupIndex && clampedItem === activeItemIndex) return;
+  
+  const targetElement = targetGroup.elements[clampedItem];
+  if (groupIndex === activeGroupIndex && clampedItem === activeItemIndex) {
+    if (document.activeElement !== targetElement) {
+      targetElement.classList.add("is-focused");
+      targetElement.focus({ preventScroll: true });
+      if (scrollIntoView) {
+        targetElement.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+          behavior: "smooth",
+        });
+      }
+    }
+
+    return;
+  }
 
   getCurrentElement()?.classList.remove("is-focused");
 
@@ -126,12 +143,12 @@ export function setFocus(
   activeItemIndex = clampedItem;
   targetGroup.lastIndex = clampedItem;
 
-  const targetEl = targetGroup.elements[clampedItem];
-  targetEl.classList.add("is-focused");
-  targetEl.focus({ preventScroll: true });
+  // const targetEl = targetGroup.elements[clampedItem];
+  targetElement.classList.add("is-focused");
+  targetElement.focus({ preventScroll: true });
 
   if (scrollIntoView) {
-    targetEl.scrollIntoView({
+    targetElement.scrollIntoView({
       block: "nearest",
       inline: "nearest",
       behavior: "smooth",

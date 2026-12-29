@@ -1,26 +1,26 @@
 export interface VisitorState {
-  firstBoot: boolean,
-  inspectedProjects: string[],
-  audioEnabled: boolean,
-  badgesUnlocked: string[],
-  finalBadgeConditionsMet: string[],
+  firstBoot: boolean;
+  inspectedProjects: string[];
+  audioEnabled: boolean;
+  badgesUnlocked: string[];
+  finalBadgeConditionsMet: string[];
 }
 
 export interface StorageChangedDetail {
   persistent: boolean;
 }
 
-type StringArrayKey = 
+type StringArrayKey =
   | "inspectedProjects"
   | "badgesUnlocked"
-  | "finalBadgeConditionsMet"
+  | "finalBadgeConditionsMet";
 
 const DEFAULT_STATE: VisitorState = {
   firstBoot: true,
   inspectedProjects: [],
   audioEnabled: false,
   badgesUnlocked: [],
-  finalBadgeConditionsMet: []
+  finalBadgeConditionsMet: [],
 };
 
 function stringArray(value: unknown, fallback: string[]): string[] {
@@ -30,8 +30,8 @@ function stringArray(value: unknown, fallback: string[]): string[] {
         value
           .filter((item): item is string => typeof item === "string")
           .map((item) => item.trim())
-          .filter(Boolean)
-      )
+          .filter(Boolean),
+      ),
     );
   }
 
@@ -46,21 +46,21 @@ function sanitizeState(raw: unknown): VisitorState {
   const record = raw as Record<string, unknown>;
 
   return {
-    firstBoot: typeof record.firstBoot === "boolean" 
-      ? record.firstBoot 
+    firstBoot: typeof record.firstBoot === "boolean"
+      ? record.firstBoot
       : base.firstBoot,
     inspectedProjects: stringArray(
-      record.inspectedProjects, 
-      base.inspectedProjects
+      record.inspectedProjects,
+      base.inspectedProjects,
     ),
-    audioEnabled: typeof record.audioEnabled === "boolean" 
-      ? record.audioEnabled 
+    audioEnabled: typeof record.audioEnabled === "boolean"
+      ? record.audioEnabled
       : base.audioEnabled,
     badgesUnlocked: stringArray(record.badgesUnlocked, base.badgesUnlocked),
     finalBadgeConditionsMet: stringArray(
-      record.finalBadgeConditionsMet, 
-      base.finalBadgeConditionsMet
-    )
+      record.finalBadgeConditionsMet,
+      base.finalBadgeConditionsMet,
+    ),
   };
 }
 
@@ -81,7 +81,7 @@ const storage = {
   get(key: string, fallback: unknown = null): unknown {
     try {
       const item = localStorage.getItem(key);
-      return item != null ? JSON.parse(item) : fallback
+      return item != null ? JSON.parse(item) : fallback;
     } catch (error) {
       console.error(`Failed to read "${key}" from localstorage`, error);
       return fallback;
@@ -97,8 +97,8 @@ const storage = {
 
     currentState = structuredClone(DEFAULT_STATE);
     return setLastSavePersisted(this.set(key, currentState));
-  }
-}
+  },
+};
 
 function loadState(): VisitorState {
   const raw = storage.get(VISITOR_KEY, null);
@@ -114,8 +114,8 @@ function setLastSavePersisted(persisted: boolean): boolean {
   lastSavePersisted = next;
   globalThis.dispatchEvent(
     new CustomEvent<StorageChangedDetail>("portfolio:storage-changed", {
-      detail: { persistent: next }
-    })
+      detail: { persistent: next },
+    }),
   );
   return next;
 }
@@ -133,7 +133,7 @@ export function wasLastSavePersisted(): boolean {
   return lastSavePersisted;
 }
 
-// Mutators below return true if in-memory state changed; 
+// Mutators below return true if in-memory state changed;
 // check wasLastSavePersisted() for storage status.
 export function setAudioEnabled(value: boolean): boolean {
   const visitorState = getState();
@@ -180,7 +180,7 @@ export function recordFinalBadgeCondition(conditionKey: string): boolean {
   return addUniqueItem("finalBadgeConditionsMet", conditionKey);
 }
 
-// Resets in-memory state to defaults and 
+// Resets in-memory state to defaults and
 // returns whether clearing/saving localStorage succeeded.
 export function resetProgress(): boolean {
   return storage.reset(VISITOR_KEY);

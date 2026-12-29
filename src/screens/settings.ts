@@ -178,7 +178,9 @@ export function renderSettingsScreen(): ScreenResult {
               <dd class="settings-status-value">
                 <span
                   id="settings-audio-status"
-                  class="settings-pill${audioEnabled ? " settings-pill--active" : ""}"
+                  class="settings-pill${
+    audioEnabled ? " settings-pill--active" : ""
+  }"
                 >
                   ${audioEnabled ? "Active" : "Muted"}
                 </span>
@@ -189,7 +191,9 @@ export function renderSettingsScreen(): ScreenResult {
               <dd class="settings-status-value">
                 <span
                   id="settings-motion-status"
-                  class="settings-pill${reducedMotion ? " settings-pill--active" : ""}"
+                  class="settings-pill${
+    reducedMotion ? " settings-pill--active" : ""
+  }"
                 >
                   ${reducedMotion ? "Reduced" : "Standard"}
                 </span>
@@ -200,7 +204,13 @@ export function renderSettingsScreen(): ScreenResult {
               <dd class="settings-status-value">
                 <span
                   id="settings-gamepad-status"
-                  class="settings-pill${gamepadStatus.variant === "active" ? " settings-pill--active" : gamepadStatus.variant === "warn" ? " settings-pill--warn" : ""}"
+                  class="settings-pill${
+    gamepadStatus.variant === "active"
+      ? " settings-pill--active"
+      : gamepadStatus.variant === "warn"
+      ? " settings-pill--warn"
+      : ""
+  }"
                   title="${escapeHtml(gamepadStatus.title ?? "")}"
                 >
                   ${escapeHtml(gamepadStatus.label)}
@@ -212,7 +222,11 @@ export function renderSettingsScreen(): ScreenResult {
               <dd class="settings-status-value">
                 <span
                   id="settings-storage-status"
-                  class="settings-pill${storageStatus.variant === "active" ? " settings-pill--active" : " settings-pill--warn"}"
+                  class="settings-pill${
+    storageStatus.variant === "active"
+      ? " settings-pill--active"
+      : " settings-pill--warn"
+  }"
                 >
                   ${escapeHtml(storageStatus.label)}
                 </span>
@@ -486,7 +500,10 @@ export function renderSettingsScreen(): ScreenResult {
       handleStorageChanged,
     );
     globalThis.addEventListener("portfolio:audio-changed", syncAudioUI);
-    globalThis.addEventListener("portfolio:badge-unlocked", syncProgressSummary);
+    globalThis.addEventListener(
+      "portfolio:badge-unlocked",
+      syncProgressSummary,
+    );
     globalThis.addEventListener("portfolio:gamepad-changed", syncGamepadUI);
     reducedMotionQuery?.addEventListener?.("change", syncMotionUI);
 
@@ -500,7 +517,10 @@ export function renderSettingsScreen(): ScreenResult {
         "portfolio:badge-unlocked",
         syncProgressSummary,
       );
-      globalThis.removeEventListener("portfolio:gamepad-changed", syncGamepadUI);
+      globalThis.removeEventListener(
+        "portfolio:gamepad-changed",
+        syncGamepadUI,
+      );
       reducedMotionQuery?.removeEventListener?.("change", syncMotionUI);
     };
   }

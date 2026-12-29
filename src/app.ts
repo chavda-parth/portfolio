@@ -42,7 +42,7 @@ const reducedMotionQuery = globalThis.matchMedia(
   "(prefers-reduced-motion: reduce)",
 );
 
-export function prefersReducedMotion(): boolean {
+function prefersReducedMotion(): boolean {
   return reducedMotionQuery.matches;
 }
 

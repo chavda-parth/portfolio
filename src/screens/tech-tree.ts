@@ -1,6 +1,7 @@
 import { getTechTree } from "../data.ts";
 import { playSelect } from "../audio.ts";
 import { escapeHtml } from "../helpers.ts";
+import { focusElement } from "../input.ts";
 import type { ScreenResult, TechConnection, TechNode } from "../types.ts";
 
 /**
@@ -93,7 +94,9 @@ function renderInspectorMarkup(
 
   return `
     <div class="tech-inspector-header">
-      <span class="cartridge-index">${escapeHtml(node.category || "Skill")}</span>
+      <span class="cartridge-index">${
+    escapeHtml(node.category || "Skill")
+  }</span>
       <h2 class="tech-inspector-title">${escapeHtml(node.label)}</h2>
     </div>
     <p class="detail-description">
@@ -220,7 +223,9 @@ export async function renderTechTreeScreen(): Promise<ScreenResult> {
 
   function onMount(container: Element): void {
     const inspectorEl = container.querySelector<HTMLElement>("#tech-inspector");
-    const statusEl = container.querySelector<HTMLElement>("#tech-inspect-status");
+    const statusEl = container.querySelector<HTMLElement>(
+      "#tech-inspect-status",
+    );
     const nodeButtons = Array.from(
       container.querySelectorAll<HTMLButtonElement>(".tech-node"),
     );
@@ -256,8 +261,7 @@ export async function renderTechTreeScreen(): Promise<ScreenResult> {
         btn.setAttribute("aria-pressed", String(isSelected));
 
         if (isSelected && focusButton) {
-          btn.focus({ preventScroll: true });
-          btn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          focusElement(btn, { playSound: false, scrollIntoView: true });
         }
       }
 
@@ -266,7 +270,8 @@ export async function renderTechTreeScreen(): Promise<ScreenResult> {
       }
 
       if (statusEl) {
-        statusEl.textContent = `${inspectedIds.size} / ${nodes.length} INSPECTED`;
+        statusEl.textContent =
+          `${inspectedIds.size} / ${nodes.length} INSPECTED`;
       }
 
       if (!silent && isNewSelection) {
@@ -275,7 +280,9 @@ export async function renderTechTreeScreen(): Promise<ScreenResult> {
 
       if (!completeEventSent && inspectedIds.size === nodes.length) {
         completeEventSent = true;
-        globalThis.dispatchEvent(new CustomEvent("portfolio:tech-tree-complete"));
+        globalThis.dispatchEvent(
+          new CustomEvent("portfolio:tech-tree-complete"),
+        );
       }
     }
 
@@ -285,6 +292,7 @@ export async function renderTechTreeScreen(): Promise<ScreenResult> {
 
       const nodeBtn = target.closest<HTMLButtonElement>(".tech-node");
       if (nodeBtn && container.contains(nodeBtn) && nodeBtn.dataset.nodeId) {
+        focusElement(nodeBtn, { playSound: false, scrollIntoView: false });
         selectNode(nodeBtn.dataset.nodeId);
         return;
       }

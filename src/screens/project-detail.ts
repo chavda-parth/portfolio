@@ -70,9 +70,10 @@ export async function renderProjectDetailScreen(
         <div class="detail-panel">
           <h2 class="launcher-section-label">Captures</h2>
           <div class="detail-gallery">
-            ${screenshots
-      .map(
-        (src, idx) => `
+            ${
+      screenshots
+        .map(
+          (src, idx) => `
                   <img
                     class="detail-screenshot"
                     src="${escapeHtml(src)}"
@@ -80,8 +81,9 @@ export async function renderProjectDetailScreen(
                     loading="lazy"
                   />
                 `,
-      )
-      .join("")}
+        )
+        .join("")
+    }
           </div>
         </div>
       `
@@ -109,10 +111,14 @@ export async function renderProjectDetailScreen(
 
   const actionLinks = [
     liveUrl
-      ? `<a href="${escapeHtml(liveUrl)}" class="console-btn console-btn--primary" target="_blank" rel="noopener noreferrer" data-focusable>Launch Live Demo ↗</a>`
+      ? `<a href="${
+        escapeHtml(liveUrl)
+      }" class="console-btn console-btn--primary" target="_blank" rel="noopener noreferrer" data-focusable>Launch Live Demo ↗</a>`
       : "",
     repoUrl
-      ? `<a href="${escapeHtml(repoUrl)}" class="console-btn" target="_blank" rel="noopener noreferrer" data-focusable>View Repository ↗</a>`
+      ? `<a href="${
+        escapeHtml(repoUrl)
+      }" class="console-btn" target="_blank" rel="noopener noreferrer" data-focusable>View Repository ↗</a>`
       : "",
   ]
     .filter(Boolean)
@@ -135,7 +141,9 @@ export async function renderProjectDetailScreen(
 
       <header class="detail-hero">
         <div class="detail-meta">
-          <span class="cartridge-index">CARTRIDGE // ${escapeHtml(project.slug)}</span>
+          <span class="cartridge-index">CARTRIDGE // ${
+    escapeHtml(project.slug)
+  }</span>
         </div>
         <h1 class="detail-title">${escapeHtml(project.title)}</h1>
         <p class="detail-tagline">${escapeHtml(project.tagline)}</p>

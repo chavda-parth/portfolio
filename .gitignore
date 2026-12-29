@@ -1,1 +1,20 @@
-diff.txt
+public/js/app.js
+
+# Dev sourcemaps (keep out of git and production)
+public/js/*.map
+
+# Cloudflare Wrangler local state & secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Environment & local secrets
+.env
+.env.*
+
+# Local scratch archives / OS & editor noise
+*.zip
+.DS_Store
+Thumbs.db
+*~
+*.swp

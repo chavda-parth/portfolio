@@ -42,6 +42,7 @@ export async function getVisitorBadges(): Promise<VisitorBadge[]> {
 
 export async function getProjectsBySlug(slug: string): Promise<Project | null> {
   const projects = await getProjects();
+  if (!Array.isArray(projects)) return null;
 
-  return projects.find((proj) => proj.slug === slug) ?? null;
+  return projects.find((project) => project?.slug === slug) ?? null;
 }
