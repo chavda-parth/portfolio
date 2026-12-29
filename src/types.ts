@@ -16,6 +16,7 @@ export interface ProfileInfo {
   skills?: string[];
   socials?: string[];
   resumeUrl?: string;
+  email?: string;
 }
 
 export interface Profile {
@@ -25,6 +26,7 @@ export interface Profile {
   info?: ProfileInfo;
   socials?: string[];
   resumeUrl?: string;
+  email?: string;
 }
 
 export interface TechNode {
